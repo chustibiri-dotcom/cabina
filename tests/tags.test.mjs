@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTags } from '../js/tags.js';
+import { bareFlac, readTags } from '../js/tags.js';
 
 const bytes = (...parts) => { const list = parts.flatMap((p) => (typeof p === 'string' ? [...new TextEncoder().encode(p)] : typeof p === 'number' ? [p] : [...p])); return Uint8Array.from(list); };
 const be = (n, size = 4) => Array.from({ length: size }, (_, i) => (n / 256 ** (size - 1 - i)) & 255), le = (n) => be(n).reverse(), safe = (n) => [21, 14, 7, 0].map((s) => (n >> s) & 127), utf16 = (s) => [0xff, 0xfe, ...[...s].flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8])];
@@ -25,4 +25,10 @@ test('un archivo raro, cortado o con mentiras no rompe nada', () => {
   assert.deepEqual(readTags(new ArrayBuffer(0)), {}); assert.deepEqual(readTags(bytes('RIFF', Array(60).fill(0)).buffer), {}); const good = tag3(3, [['TIT2', bytes(0, 'Hola')], ['APIC', bytes(0, 'image/jpeg', 0, 3, 0, JPG)]]);
   for (let cut = 0; cut < good.length; cut += 3) assert.doesNotThrow(() => readTags(good.slice(0, cut).buffer)); const liar = good.slice(); liar.set([127, 127, 127, 127], 6); liar.set([255, 255, 255, 255], 14); assert.doesNotThrow(() => readTags(liar.buffer)); assert.equal(readTags(tag3(3, [['TBPM', bytes(0, '9000')]]).buffer).bpm, undefined);
   assert.equal(readTags(tag3(3, [['APIC', bytes(0, 'text/html', 0, 3, 0, '<script>')]]).buffer).cover, undefined, 'solo imágenes');
+});
+
+test('a un FLAC se le quita la etiqueta ID3 de delante: con ella, los aparatos de Apple pueden no reconocerlo', () => { // así llegan las canciones de Venice
+  const flac = [...'fLaC'].map((c) => c.charCodeAt(0)).concat(1, 2, 3, 4, 5, 6, 7, 8), tag = (size, flags = 0) => [73, 68, 51, 4, 0, flags, 0, 0, size >> 7, size & 127, ...new Array(size).fill(9)], buffer = (list) => new Uint8Array(list).buffer, list = (b) => [...new Uint8Array(b)];
+  assert.deepEqual(list(bareFlac(buffer([...tag(300), ...flac]))), flac); assert.deepEqual(list(bareFlac(buffer([...tag(20, 16), ...new Array(10).fill(0), ...flac]))), flac);
+  for (const other of [flac, [...tag(300), 255, 251, 144, 0, 1, 2], [73, 68, 51], [], tag(5)]) { const b = buffer(other); assert.equal(bareFlac(b), b); }
 });

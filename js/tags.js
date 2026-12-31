@@ -4,6 +4,9 @@ import { readTitle } from './analyze.js';
 const text = (bytes, code = 'utf-8') => new TextDecoder(code).decode(bytes), ascii = (bytes, at, n) => String.fromCharCode(...bytes.subarray(at, at + n)), tidy = (s) => s.replace(/\0[\s\S]*$/, '').trim().slice(0, 80);
 const CODES = ['windows-1252', 'utf-16', 'utf-16be', 'utf-8'], number = (b, at, n = 4) => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + (b[at + i] ?? 0); return v; }, safe = (b, at) => ((b[at] & 127) << 21) | ((b[at + 1] & 127) << 14) | ((b[at + 2] & 127) << 7) | (b[at + 3] & 127);
 
+/** Algunos FLAC llevan delante una etiqueta ID3, como los que manda Venice. Hay aparatos que entonces no los reconocen: se les quita. */
+export function bareFlac(buffer) { const b = new Uint8Array(buffer); if (b.length < 14 || ascii(b, 0, 3) !== 'ID3') return buffer; const at = 10 + safe(b, 6) + (b[5] & 16 ? 10 : 0); return ascii(b, at, 4) === 'fLaC' ? buffer.slice(at) : buffer; }
+
 /** Deja solo lo que sirve. */
 function finish({ title, artist, bpm, key, cover }) {
   const out = {}, pace = Number(String(bpm ?? '').replace(',', '.')), tone = key ? readTitle(` ${/m$/i.test(key) || /min/i.test(key) ? key : `${key} major`}`) : null;
