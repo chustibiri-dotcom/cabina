@@ -15,7 +15,13 @@ export function cleanSong(raw) {
 }
 
 /** «mi_cancion-final.mp3» → «Mi cancion final» */
-export function nameFromFile(file) { const name = String(file ?? '').replace(/\.[^.]*$/, '').replace(/[_\-.]+/g, ' ').replace(/^\s*\d{1,2}\s+(?=\S)/, '').replace(/\s+/g, ' ').trim(); return name ? (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 60) : 'Mi canción'; }
+const neat = (text) => { const t = text.replace(/\s+/g, ' ').trim(); return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 60); };
+export function nameFromFile(file) { return neat(String(file ?? '').replace(/\.[^.]*$/, '').replace(/[_\-.]+/g, ' ').replace(/^\s*\d{1,2}\s+(?=\S)/, '')) || 'Mi canción'; }
+/** «Quién - Cómo se llama (Official Video).mp3»: lo que sirve de un nombre de archivo. */
+export function songFromFile(file) {
+  const text = String(file ?? '').replace(/\.[^.]*$/, '').replace(/_/g, ' ').replace(/[([][^)\]]*\b(official|oficial|video|audio|lyrics?|letra|kbps|hd|hq|4k|visuali[sz]er)\b[^)\]]*[)\]]/gi, ' ').replace(/\s+[-–—]\s+remaster.*$/i, '').replace(/^\s*\d{1,3}\s*[-–—.)]\s+/, '');
+  const [who, ...rest] = text.split(/\s+[-–—]\s+/).map((x) => x.trim()).filter(Boolean); return rest.length ? { name: neat(rest.join(' - ')), artist: neat(who) } : { name: nameFromFile(`${text}.`), artist: undefined };
+}
 
 export function createCrate({ store, state, catalog, decode, ear, download, shrink, clock = () => Date.now(), onError = () => {} }) {
   const house = new Map(catalog.songs.map((s) => [s.id, { ...s, source: 'casa' }])), own = new Map(store.saved.songs.map(cleanSong).filter(Boolean).map((s) => [s.id, s])), attempt = (promise) => Promise.resolve(promise).catch(onError);
@@ -57,7 +63,7 @@ export function createCrate({ store, state, catalog, decode, ear, download, shri
       step('Buscando el ritmo'); const said = readTitle(file ?? name), { found, left, right, sr } = await ear(raw, { find: true, asked: asked ?? tags.bpm ?? said.bpm ?? null }), stamp = `${clock().toString(36)}${Math.random().toString(36).slice(2, 6)}`, audio = `a-${stamp}`; step('Guardando');
       if (shrink && bytes.byteLength / seconds > HEAVY) try { ({ bytes, mime } = await shrink({ left, right, sr })); } catch { /* se guarda como vino */ }
       const cover = tags.cover ? `c-${stamp}` : undefined, key = found.key ?? tags.key ?? said.key ?? null, minor = found.key !== null ? found.minor : tags.key !== undefined ? tags.minor : said.minor;
-      const s = cleanSong({ id: `mia-${stamp}`, name: name ?? tags.title ?? nameFromFile(file), artist: tags.artist, bpm: found.bpm, from: found.from, key, minor, seconds, hit: found.hit, marks: found.marks, audio, cover, source, made, credit, created: clock() });
+      const guess = songFromFile(file), s = cleanSong({ id: `mia-${stamp}`, name: name ?? tags.title ?? guess.name, artist: tags.artist ?? (tags.title || name ? undefined : guess.artist), bpm: found.bpm, from: found.from, key, minor, seconds, hit: found.hit, marks: found.marks, audio, cover, source, made, credit, created: clock() });
       await store.putAudio(audio, { bytes, mime }); if (cover) await store.putAudio(cover, { bytes: tags.cover.bytes, mime: tags.cover.mime }); await store.put('songs', s); own.set(s.id, s); return s;
     },
     /** Quita una canción propia. Devuelve cómo deshacerlo; el audio se borra la próxima vez que se abra la app. */

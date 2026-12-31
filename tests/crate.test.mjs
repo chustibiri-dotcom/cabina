@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCrate } from '../js/crate.js';
+import { songFromFile, createCrate } from '../js/crate.js';
 import { createState } from '../js/state.js';
 import { hear } from '../js/hear.js';
 import { openStore } from '../js/store.js';
@@ -54,4 +54,8 @@ test('lo que llega sin comprimir se guarda en MP3 para no llenar el dispositivo;
   const { store, state } = await setup(), asked = [], make = (decode) => createCrate({ store, state, catalog: HOUSE, decode, ear: async (song, want) => hear(song, want), download: async () => new ArrayBuffer(1), shrink: async (raw) => { asked.push(raw.left.length); return { bytes: new ArrayBuffer(9), mime: 'audio/mpeg' }; } }), decode = async () => { const c = clicks(20); return { left: c.left, right: c.right, sr: SR }; }, crate = make(decode);
   const big = await crate.add({ bytes: file(20 * 176000), mime: 'audio/flac', file: 'a.flac' }); assert.deepEqual(asked, [20 * SR]); assert.deepEqual(await store.getAudio(big.audio), { bytes: new ArrayBuffer(9), mime: 'audio/mpeg' }); const small = await crate.add({ bytes: file(20 * 32000), mime: 'audio/mpeg', file: 'b.mp3' }); assert.equal(asked.length, 1); assert.equal((await store.getAudio(small.audio)).bytes.byteLength, 20 * 32000);
   const broken = createCrate({ store, state, catalog: HOUSE, decode, ear: async (song, want) => hear(song, want), download: async () => new ArrayBuffer(1), shrink: async () => { throw new Error('x'); } }), kept = await broken.add({ bytes: file(20 * 176000), mime: 'audio/flac', file: 'c.flac' }); assert.equal((await store.getAudio(kept.audio)).mime, 'audio/flac', 'si no se puede comprimir, se guarda como vino');
+});
+
+test('del nombre del archivo saca quién la canta y cómo se llama', () => {
+  for (const [file, name, artist] of [['03 - Mi grupo - La nuestra.wav', 'La nuestra', 'Mi grupo'], ['Dua Lipa - Houdini (Official Music Video).mp3', 'Houdini', 'Dua Lipa'], ['houdini_[Official Audio] (128 kbps).mp3', 'Houdini', undefined], ['mi_cancion-final.mp3', 'Mi cancion final', undefined], ['Queen – Under Pressure (feat. David Bowie) - Remastered 2011.m4a', 'Under Pressure (feat. David Bowie)', 'Queen'], ['01 Intro.mp3', 'Intro', undefined], ['A - B - C.mp3', 'B - C', 'A'], ['.mp3', 'Mi canción', undefined], ['(Lyrics).mp3', 'Mi canción', undefined]]) assert.deepEqual(songFromFile(file), { name, artist }, file);
 });

@@ -28,10 +28,11 @@ test('si se para el plato que hace falta, lo primero es volver a ponerlo en marc
   const { w, c, run } = table(); c.start('arranca'); w.decks[0].on = true; run(0.1); w.decks[0].on = false; const v = run(0.1); assert.match(v.text, /play del plato naranja/); assert.deepEqual(v.at, ['a.play']); assert.equal(v.step, 2);
 });
 
-test('raya: cuentan los cambios de sentido, no el temblor del dedo', () => {
+test('raya: cuentan los cambios de sentido, no el temblor del dedo', () => { // el detalle de «scratch» son los segundos de canción movidos desde que se apoyó el dedo
   const { w, c, run } = table(); w.decks[0].on = true; c.start('raya'); run(0.1); c.did('grab', 0); for (let i = 0; i < 40; i++) c.did('scratch', 0, i % 2 ? 0.004 : -0.004); assert.equal(run(0.1).part, 0);
-  for (let turn = 0; turn < 5; turn++) for (let i = 0; i < 4; i++) { c.did('scratch', 0, turn % 2 ? -0.03 : 0.03); run(0.05); } let v = run(0.05); assert.equal(v.step, 2); assert.match(v.text, /quieto/);
-  c.did('drop', 0); v = run(0.1); assert.equal(v.done, undefined); assert.match(v.note, /más/); c.did('grab', 0); run(0.8); c.did('scratch', 0, 0.003); c.did('drop', 0); assert.equal(run(0.1).done, true);
+  let at = 0; for (let turn = 0; turn < 3; turn++) for (let i = 0; i < 4; i++) { at += turn % 2 ? -0.03 : 0.03; c.did('scratch', 0, at); run(0.05); } assert.equal(run(0.05).part, 0.5); c.did('drop', 0); c.did('grab', 0); at = 0; run(0.05); // levantar el dedo no estropea lo hecho
+  for (let turn = 0; turn < 4; turn++) for (let i = 0; i < 4; i++) { at += turn % 2 ? -0.03 : 0.03; c.did('scratch', 0, at); run(0.05); } let v = run(0.05); assert.equal(v.step, 2); assert.match(v.text, /quieto/);
+  c.did('drop', 0); v = run(0.1); assert.equal(v.done, undefined); assert.match(v.note, /más/); c.did('grab', 0); c.did('scratch', 0, 0.3); run(0.8); c.did('scratch', 0, 0.305); c.did('drop', 0); assert.equal(run(0.1).done, true);
 });
 
 test('el mismo tempo: a mano sí, con el botón no', () => {

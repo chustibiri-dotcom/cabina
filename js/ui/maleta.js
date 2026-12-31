@@ -14,7 +14,7 @@ let last = 'todas', busy = []; // lo que se está añadiendo sigue aunque se cie
 
 /** `deck`: el plato para el que se busca. */
 export function openCrate(app, { deck, tab = 'discos' } = {}) {
-  const { crate, desk, takes } = app; let into = deck ?? [0, 1].find((d) => !desk.decks[d].song) ?? [0, 1].find((d) => !desk.playing(d)) ?? 0, show = tab;
+  const { crate, desk, takes } = app; let held = false, late = false, into = deck ?? [0, 1].find((d) => !desk.decks[d].song) ?? [0, 1].find((d) => !desk.playing(d)) ?? 0, show = tab;
   const sheet = openSheet({ title: 'Maleta', tall: true, onclose: () => { unhear(); app.preview.stop(); } }); sheet.dialog.classList.add('wide-card');
   const records = h('div', { class: 'records' }), empty = h('p', { class: 'empty-note' }), arriving = h('div', { class: 'list' }), sessions = h('div', { class: 'list' });
   const which = pick([['todas', 'Todas'], ['mias', 'Mías'], ['combinan', 'Combinan']], last, (id) => { last = id; draw(); }, { 'aria-label': 'Qué discos se ven' }), where = pick([['0', 'Naranja'], ['1', 'Azul']], String(into), (id) => { into = Number(id); draw(); }, { class: 'sides', 'aria-label': 'En qué plato se pone' });
@@ -24,12 +24,12 @@ export function openCrate(app, { deck, tab = 'discos' } = {}) {
   /** El disco en la mano: la hoja se aparta para ver los platos. */
   function carry(song) {
     let hand = null, aim = null; const decks = app.deckEls(), over = (x, y) => decks.findIndex((els) => els.some((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }));
-    const point = (x, y) => { hand.style.transform = `translate(${x}px,${y}px) rotate(-4deg)`; const d = over(x, y); if (d === aim) return; aim = d; app.aim(d); }, leave = () => { hand?.remove(); hand = null; aim = null; app.aim(-1); sheet.dialog.classList.remove('carrying'); };
-    return { lift(x, y) { hand = h('div', { class: 'carried' }, h('img', { src: app.cover(song), alt: '' })); sheet.dialog.append(hand); sheet.dialog.classList.add('carrying'); point(x, y); }, move: point, drop(x, y) { const d = over(x, y); leave(); if (d >= 0) put(d, song.id); }, cancel: leave };
+    const point = (x, y) => { hand.style.transform = `translate(${x}px,${y}px) rotate(-4deg)`; const d = over(x, y); if (d === aim) return; aim = d; app.aim(d); }, leave = () => { hand?.remove(); hand = null; aim = null; app.aim(-1); sheet.dialog.classList.remove('carrying'); held = false; if (late) { late = false; draw(); } };
+    return { lift(x, y) { held = true; hand = h('div', { class: 'carried' }, h('img', { src: app.cover(song), alt: '' })); sheet.dialog.append(hand); sheet.dialog.classList.add('carrying'); point(x, y); }, move: point, drop(x, y) { const d = over(x, y); leave(); if (d >= 0) put(d, song.id); }, cancel: leave };
   }
   function record(song) {
     const other = desk.decks[1 - into].song, fit = song.id === other?.id ? null : fitsWith(other && { ...other, bpm: desk.bpm(1 - into) ?? other.bpm }, song), on = [0, 1].filter((d) => desk.decks[d].song?.id === song.id);
-    const key = h('button', { type: 'button', class: 'record', 'data-song': song.id, 'aria-label': `Poner ${song.name} en el plato ${SIDES[into]}` }, h('span', { class: 'sleeve' }, h('img', { src: app.cover(song), alt: '', loading: 'lazy' }), on.map((d) => h('span', { class: `on-deck ${d ? 'b' : ''}` }, d ? 'Azul' : 'Naranja'))), h('span', null, h('b', null, song.name), h('small', null, about(song)), h('small', { class: fit === 'todo' ? 'fits' : '' }, fit ? FITS[fit] : song.artist ?? song.style ?? (song.source === 'ia' ? 'Creada con IA' : 'Mía'))));
+    const key = h('button', { type: 'button', class: 'record', 'data-song': song.id, 'aria-label': `Poner ${song.name} en el plato ${SIDES[into]}` }, h('span', { class: 'sleeve' }, h('img', { src: app.cover(song), alt: '', loading: 'lazy' }), on.map((d) => h('span', { class: `on-deck ${d ? 'b' : ''}` }, d ? 'Azul' : 'Naranja')), fit && h('span', { class: `fit ${fit}` }, FITS[fit])), h('span', null, h('b', null, song.name), h('small', null, song.artist ?? song.style ?? (song.source === 'ia' ? 'Creada con IA' : 'Mía')), h('small', null, about(song))));
     onCarry(key, () => put(into, song.id), carry(song)); return h('div', { class: 'record-box' }, key, h('button', { type: 'button', class: 'dots', 'aria-label': `Más sobre ${song.name}`, onclick: () => app.openSong(song.id, { ondone: () => { if (sheet.dialog.open) draw(); }, onput: () => sheet.close() }) }, glyph('more')));
   }
 
@@ -41,12 +41,13 @@ export function openCrate(app, { deck, tab = 'discos' } = {}) {
 
   // —— Añadir desde un archivo ——
   const input = h('input', { type: 'file', id: 'song-files', accept: AUDIO, multiple: true, hidden: true, onchange: () => { const files = [...input.files]; input.value = ''; add(app, files); } });
-  const unhear = app.onCrate(() => draw());
+  const unhear = app.onCrate((what) => (what === 'avance' ? arrivals() : draw()));
   function arrivals() {
     const jobs = app.maker?.songs() ?? []; arriving.hidden = !busy.length && !jobs.length;
     arriving.replaceChildren(...busy.map((b) => h('div', { class: 'item' }, h('span', { class: 'try' }, glyph('folder')), h('div', null, h('strong', null, b.name), h('small', null, `${b.step}…`)), h('span'))), ...jobs.map(({ name, part }) => h('div', { class: 'item' }, h('span', { class: 'try' }, glyph('spark')), h('div', null, h('strong', null, name), h('div', { class: 'progress' }, h('i', { style: `transform:scaleX(${part ?? 0})` }))), h('span'))));
   }
   function draw() {
+    if (held) { late = true; return; } // con un disco en la mano no se cambia la lista
     const top = sheet.body.scrollTop, disks = show === 'discos', other = desk.decks[1 - into].song; arrivals(); which.hidden = bar.hidden = records.hidden = !disks; sessions.hidden = disks; empty.hidden = true;
     if (disks) { const list = filterSongs(crate.songs(), last, other && { ...other, bpm: desk.bpm(1 - into) ?? other.bpm }); records.replaceChildren(...list.map(record)); if (!list.length) { empty.hidden = false; write(empty, last === 'combinan' && !other ? 'Pon un disco en el otro plato y aquí saldrán los que combinan con él.' : NOTHING[last] ?? ''); } }
     else { const list = takes.all(); sessions.replaceChildren(...list.map(take)); if (!list.length) { empty.hidden = false; write(empty, 'Cuando grabes con el botón rojo, tus sesiones se guardarán aquí. Podrás escucharlas y compartirlas.'); } }
@@ -58,12 +59,12 @@ export function openCrate(app, { deck, tab = 'discos' } = {}) {
 
 /** Mete archivos de música, uno detrás de otro. */
 async function add(app, files) {
-  const jobs = files.map((file) => ({ file, name: file.name, step: 'En la cola' })); busy.push(...jobs); app.crateChanged();
+  const jobs = files.map((file) => ({ file, name: file.name, step: 'En la cola' })); busy.push(...jobs); app.crateChanged('avance');
   for (const job of jobs) {
     try {
-      job.step = 'Leyendo'; app.crateChanged(); const bytes = await job.file.arrayBuffer(); let tags = {}; try { tags = readTags(bytes); } catch { /* sin etiquetas también vale */ }
-      const song = await app.crate.add({ bytes, mime: job.file.type || 'audio/mpeg', file: job.file.name, tags }, (step) => { job.step = step; app.crateChanged(); });
-      last = last === 'combinan' ? 'todas' : last; app.store.persistent?.(); app.say(song.bpm ? `«${song.name}» está en la maleta, a ${Math.round(song.bpm)} de tempo.` : `«${song.name}» está en la maleta. No le he encontrado el ritmo: puedes marcarlo tú en los tres puntos.`);
+      job.step = 'Leyendo'; app.crateChanged('avance'); const bytes = await job.file.arrayBuffer(); let tags = {}; try { tags = readTags(bytes); } catch { /* sin etiquetas también vale */ }
+      const song = await app.crate.add({ bytes, mime: job.file.type || 'audio/mpeg', file: job.file.name, tags }, (step) => { job.step = step; app.crateChanged('avance'); });
+      last = last === 'combinan' ? 'todas' : last; app.saved(); app.say(song.bpm ? `«${song.name}» está en la maleta, a ${Math.round(song.bpm)} de tempo.` : `«${song.name}» está en la maleta. No le he encontrado el ritmo: puedes marcarlo tú en los tres puntos.`);
     } catch (error) { app.say(`${job.file.name}: ${error.message}`, { ms: 7000 }); } finally { busy = busy.filter((b) => b !== job); app.crateChanged(); }
   }
 }

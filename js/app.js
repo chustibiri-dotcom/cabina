@@ -57,16 +57,17 @@ const app = {
   grab(d) { needles[d].grab(); desk.grab(d); app.did('grab', d); wake(); }, drag(d, by) { needles[d].move(by); desk.drag(d, by); app.did('scratch', d, by); }, drop(d) { needles[d].drop(); desk.drop(d); app.did('drop', d); wake(); },
   async hit(i) { if (!shots.pads()[i]) { app.openShot(i); return; } try { await shots.hit(i); app.did('shot', null, i); wake(); } catch (error) { toast(error.message); } },
   put: (d, id, options) => desk.load(d, id, options).then((ok) => { if (ok) state.set('decks', desk.decks.map((deck) => deck.song?.id ?? null)); return ok; }),
+  /** Hay algo nuevo del usuario: se pide al navegador que no lo borre si anda justo de sitio. */ saved() { navigator.storage?.persist?.().catch(() => {}); if (!store.persistent) toast('Este navegador no deja guardar: al cerrar se perderá lo tuyo.'); },
   /** Ha pasado algo en la mesa: por si hay un reto en marcha. */ did(what, d, detail) { coach.did(what, d, detail); wake(); }, reveal: (id) => showTab(id), recording: () => tape.on, shareTake: (take) => tape.share(take),
-  /** La maleta abierta se entera de lo que cambia. */ onCrate(fn) { watchers.add(fn); return () => watchers.delete(fn); }, crateChanged() { for (const fn of watchers) fn(); app.repaint(); },
+  /** La maleta abierta se entera de lo que cambia. */ onCrate(fn) { watchers.add(fn); return () => watchers.delete(fn); }, crateChanged(what = 'discos') { for (const fn of watchers) fn(what); if (what === 'discos') app.repaint(); },
   /** Dónde está cada plato en la pantalla y cuál se ilumina al traerle un disco. */ deckEls: () => views.map((v) => [v.el.querySelector('.back'), v.el.querySelector('.disc'), v.el.querySelector('.head')]), aim(d) { views.forEach((v, i) => v.el.classList.toggle('aim', i === d)); },
   openCrate(deck, tab) { return openCrate(app, { deck, tab }); }, openPoint(d, i) { openPoint(app, d, i); }, openShot(i, options) { openShot(app, i, options); }, openSong(id, options) { openSong(app, id, options); }, openMake() { openMake(app); }, openSettings(focus) { openSettings(app, focus); },
   /** Al poner la clave, se propone el candado una sola vez. */ offerLock() { if (lock.on || settings.get('offered')) return; settings.set('offered', true); toast('¿Quieres un código para que nadie gaste sin permiso?', { action: 'Poner candado', onaction: () => choosePin(app), ms: 12000 }); },
   apply(key) { const v = settings.get(key); if (key === 'volume') engine.volume = v; else if (key === 'mix') engine.mix = v; else if (key === 'split') engine.split = v; else if (key === 'slip') engine.send('slip', null, v); else if (key === 'curve') engine.send('curve', null, v); else if (key === 'snap') desk.snap = v; else if (key === 'awake') stayAwake(); },
 };
 app.maker = createMaker({
-  ai, venice, state, crate, shots, onChange: () => app.crateChanged(), onProblem: (error, job) => toast(`${job?.song ? `«${job.song.name}»: ` : ''}${error.message}`, { ms: 7000 }),
-  onDone({ song, sound }) { store.persistent?.(); if (song) { const d = [0, 1].find((x) => !desk.playing(x)); toast(`«${song.name}» ya está en la maleta.`, d === undefined ? {} : { action: 'Ponerla', onaction: () => app.put(d, song.id), ms: 9000 }); } else toast(`«${sound.name}» ya está con tus sonidos.`); app.crateChanged(); },
+  ai, venice, state, crate, shots, onChange: () => app.crateChanged('avance'), onProblem: (error, job) => toast(`${job?.song ? `«${job.song.name}»: ` : ''}${error.message}`, { ms: 7000 }),
+  onDone({ song, sound }) { app.saved(); if (song) { const d = [0, 1].find((x) => !desk.playing(x)); toast(`«${song.name}» ya está en la maleta.`, d === undefined ? {} : { action: 'Ponerla', onaction: () => app.put(d, song.id), ms: 9000 }); } else toast(`«${sound.name}» ya está con tus sonidos.`); app.crateChanged(); },
 });
 
 const views = [0, 1].map((d) => createDeckView({ d, app })), mixer = createMixer({ app }), pads = createPads({ app }), waves = createWaves({ app });
