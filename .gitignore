@@ -1,0 +1,10 @@
+# Claves y datos privados
+.env
+.env.*
+*.pem
+*.key
+
+# Paquetes y archivos del sistema
+node_modules/
+*.zip
+.DS_Store
