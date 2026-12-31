@@ -34,3 +34,33 @@ Para aprender a pinchar de verdad sin aparatos: poner un disco, rayarlo, igualar
 - **Lo que se crea con Venice es de quien lo crea** y no se reparte con la app. Encargar cuesta dinero: el precio se ve antes, el recibo se guarda antes de esperar y un encargo nunca se repite solo.
 - **El candado protege de un descuido, no de un experto.** Son cuatro cifras guardadas en el dispositivo. Si se olvidan, se quitan borrando también la clave de Venice.
 - **Si algo no se descarga al abrir, se vuelve a pedir solo.**
+
+## Cómo suena
+
+`js/processor.js` corre en el hilo de sonido y no hace más que llamar a la mesa (`js/booth.js`), que tiene dos platos (`js/deck.js`), dos canales (`js/strip.js`) y los efectos que dejan cola (`js/fx.js`). La página le manda órdenes cortas (`['play', 0]`) y recibe un informe unas veinte veces por segundo; entre informe e informe, `js/smooth.js` calcula por dónde va cada disco para que el dibujo no dé saltos.
+
+En ese hilo hay navegadores que no entienden `import`, así que `npm run preparar` junta esas piezas en `js/worklet.js`. Una prueba falla si se cambia una y no se vuelve a juntar.
+
+El **tempo de una canción** se busca una vez, al añadirla, y se guarda con una precisión de milésimas: una décima de error son dos golpes al cabo de una canción. `js/analyze.js` mide dónde entran el bombo y la caja, prueba tempos hasta que todos los golpes caen en la rejilla y decide cuál es el «uno» por el bombo y los cambios de acorde.
+
+## Piezas
+
+| Archivo | Se ocupa de |
+| --- | --- |
+| `js/grid.js`, `js/deck.js`, `js/strip.js`, `js/fx.js`, `js/booth.js`, `js/processor.js` | la mesa, muestra a muestra: platos, canales, efectos y palanca |
+| `js/worklet.js` | todo lo anterior en un archivo; no se toca a mano |
+| `js/engine.js`, `js/smooth.js`, `js/needle.js` | despertar el audio, mandar órdenes y saber por dónde va cada disco |
+| `js/desk.js`, `js/stage.js` | qué hay puesto en cada plato y qué se puede hacer; preparar la mesa para un reto |
+| `js/analyze.js`, `js/hear.js`, `js/ear.js`, `js/ear-worker.js`, `js/tapgrid.js` | encontrar tempo, golpes, tono, partes y onda en otro hilo; corregir el ritmo con el dedo |
+| `js/crate.js`, `js/tags.js`, `js/browse.js`, `js/keys.js`, `js/covers.js`, `js/shrink.js` | la maleta: añadir canciones, leer lo que dicen de sí mismas, cuáles combinan, portadas y ocupar menos |
+| `js/shots.js`, `js/voice.js`, `js/mic.js` | botones de sonidos y la voz grabada |
+| `js/session.js`, `js/takes.js`, `js/listen.js`, `js/tap.js`, `js/mp3.js`, `js/press-worker.js`, `js/preview.js` | grabar la sesión en MP3 y volver a oírla |
+| `js/retos.js`, `js/ui/retos.js` | qué se pide en cada reto y cuándo está hecho; el profesor en pantalla |
+| `js/venice.js`, `js/ai.js`, `js/models.js`, `js/voices.js`, `js/maker.js`, `js/translate.js` | encargos a Venice: qué modelos hay, qué se pide, cuánto cuesta y recogerlo |
+| `js/lock.js` | el candado |
+| `js/store.js`, `js/state.js` | lo que se guarda en el dispositivo |
+| `js/offline.js`, `sw.js`, `js/again.js` | funcionar sin conexión y volver a intentarlo si algo falla al abrir |
+| `js/pcm.js`, `js/decode.js`, `js/icons.js`, `js/gesture.js` | cálculos sobre audio, abrir archivos, elegir el dibujo de un sonido y cuentas de los gestos |
+| `js/app.js` | unir las piezas y arrancar |
+| `js/ui/` | pantallas. `touch.js` reparte los dedos: en una mesa todo responde al apoyar, no al levantar |
+| `herramientas/` | servidor para probar, hacer las canciones de serie, traer los sonidos y preparar la versión sin conexión |

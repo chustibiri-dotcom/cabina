@@ -6,7 +6,7 @@ const SONG = 120, LONGEST = 210; // segundos: lo que dura una canción si no se 
 
 /** Lo que se sabe de cada familia, en el orden en que se enseñan. El primero que haya es el recomendado. */
 const KNOWN = [
-  [/^ace-step/, { cancion: 'Barato, y canta. Tarda de 3 a 5 minutos' }],
+  [/^ace-step/, { cancion: 'Barato, y canta. Tarda de 1 a 5 minutos' }],
   [/^lyria/, { cancion: 'De Google. Llega pronto y decide él la duración' }],
   [/^minimax-music/, { cancion: 'Canta muy bien; decide él la duración' }],
   [/^elevenlabs-sound-effects/, { sonido: 'Efectos, golpes y ambientes de todo tipo' }],

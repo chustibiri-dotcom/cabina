@@ -1,6 +1,6 @@
 // Hace que Cabina funcione sin conexión.
 // VERSION y SHELL los escribe «npm run preparar»; no se tocan a mano.
-const VERSION = 'd302ac2c2bf2';
+const VERSION = '1b6bbb26f7e4';
 const SHELL = [
  "./",
  "manifest.webmanifest",
