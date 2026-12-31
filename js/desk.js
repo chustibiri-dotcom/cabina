@@ -13,10 +13,11 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
   const heard = (d) => engine.report.decks[d], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), bpm = (d) => (decks[d].grid?.bpm ? decks[d].grid.bpm * decks[d].tempo : null), round = (v) => String(Math.round(v));
   const asList = (points) => Array.from({ length: PADS }, (_, i) => points?.[i] ?? null);
 
-  async function load(d, id, { at, sure = false } = {}) {
+  /** `started`: se llama cuando de verdad empieza a cargar. */
+  async function load(d, id, { at, sure = false, started = () => {} } = {}) {
     const deck = decks[d], song = crate.song(id), turn = ++turns[d];
-    if (!sure && heard(d).playing && heard(d).loud > 0.02) { say(`El plato ${SIDES[d]} está sonando.`, { action: 'Cambiar ya', onaction: () => load(d, id, { at, sure: true }) }); return false; }
-    deck.loading = { id, name: song?.name ?? '', step: '' }; onChange();
+    if (!sure && heard(d).playing && heard(d).loud > 0.02) { say(`El plato ${SIDES[d]} está sonando.`, { action: 'Cambiar ya', onaction: () => load(d, id, { at, sure: true, started }) }); return false; }
+    deck.loading = { id, name: song?.name ?? '', step: '' }; onChange(); started();
     try {
       const { track, wave } = await crate.open(id, (step) => { if (turn === turns[d]) { deck.loading.step = step; onChange(); } }); if (turn !== turns[d]) return false;
       const fresh = crate.song(id) ?? song, points = asList(crate.points(id)); engine.load(d, track, { at: at ?? points.find(Boolean)?.at ?? 0 });
@@ -67,7 +68,7 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
     slide: (d, pos) => tempo(d, 1 + (Math.abs(pos) < NOTCH ? 0 : clamp(pos, -1, 1)) * decks[d].range), at: (d) => (decks[d].tempo - 1) / decks[d].range,
     cueDown: (d) => engine.send('cueDown', d), cueUp: (d) => engine.send('cueUp', d), bend: (d, way) => engine.send('bend', d, way), grab: (d) => engine.send('grab', d), drag: (d, by) => engine.send('drag', d, by), drop: (d) => engine.send('drop', d),
     /** Ir a otro sitio de la canción: si está sonando, sin perder el ritmo. */
-    jump: (d, seconds) => { if (decks[d].song) engine.send(heard(d).playing ? 'point' : 'seek', d, Math.max(0, seconds)); },
+    jump: (d, seconds) => { if (decks[d].song) engine.send(playing(d) ? 'point' : 'seek', d, Math.max(0, seconds)); },
     cross(value) { x = Math.abs(value) < CENTER ? 0 : clamp(value, -1, 1); engine.send('cross', null, x); onChange(); }, get x() { return x; },
     loopOn: (d) => heard(d).loop?.beats ?? null, ear(d, on) { decks[d].ear = on; engine.send('ear', d, on); onChange(); },
     get snap() { return snap; }, set snap(on) { snap = on; engine.send('snap', null, on); },
