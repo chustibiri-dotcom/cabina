@@ -1,0 +1,533 @@
+{
+ "v": 1,
+ "songs": [
+  {
+   "id": "neon",
+   "name": "Neón",
+   "style": "House",
+   "bpm": 125.99941,
+   "from": 0.1,
+   "key": 9,
+   "minor": true,
+   "seconds": 201.196,
+   "hit": 0.10056,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Ritmo",
+     30.5763
+    ],
+    [
+     "Subida",
+     61.0527
+    ],
+    [
+     "Drop 1",
+     76.2908
+    ],
+    [
+     "Pausa",
+     106.7672
+    ],
+    [
+     "Drop 2",
+     137.2435
+    ],
+    [
+     "Final",
+     167.7198
+    ]
+   ],
+   "file": "canciones/neon.mp3",
+   "bytes": 3220304
+  },
+  {
+   "id": "satelite",
+   "name": "Satélite",
+   "style": "House",
+   "bpm": 124.0003,
+   "from": 0.1,
+   "key": 4,
+   "minor": true,
+   "seconds": 204.39,
+   "hit": 0.10044,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Ritmo",
+     31.0677
+    ],
+    [
+     "Pausa",
+     62.0353
+    ],
+    [
+     "Subida",
+     85.2611
+    ],
+    [
+     "Drop 1",
+     93.003
+    ],
+    [
+     "Vuelo",
+     123.9707
+    ],
+    [
+     "Drop 2",
+     139.4545
+    ],
+    [
+     "Final",
+     170.4222
+    ]
+   ],
+   "file": "canciones/satelite.mp3",
+   "bytes": 3271380
+  },
+  {
+   "id": "palmeras",
+   "name": "Palmeras",
+   "style": "House",
+   "bpm": 120,
+   "from": 0.1,
+   "key": 5,
+   "minor": false,
+   "seconds": 195.1,
+   "hit": 0.10058,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Ritmo",
+     32.1
+    ],
+    [
+     "Estribillo 1",
+     64.1
+    ],
+    [
+     "Pausa",
+     96.1
+    ],
+    [
+     "Subida",
+     120.1
+    ],
+    [
+     "Estribillo 2",
+     128.1
+    ],
+    [
+     "Final",
+     160.1
+    ]
+   ],
+   "file": "canciones/palmeras.mp3",
+   "bytes": 3122771
+  },
+  {
+   "id": "vertigo",
+   "name": "Vértigo",
+   "style": "Techno",
+   "bpm": 128,
+   "from": 0.1,
+   "key": 2,
+   "minor": true,
+   "seconds": 198.1,
+   "hit": 0.10056,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Ritmo",
+     30.1
+    ],
+    [
+     "Subida",
+     60.1
+    ],
+    [
+     "Drop 1",
+     75.1
+    ],
+    [
+     "Pausa",
+     105.1
+    ],
+    [
+     "Drop 2",
+     135.1
+    ],
+    [
+     "Final",
+     165.1
+    ]
+   ],
+   "file": "canciones/vertigo.mp3",
+   "bytes": 3170771
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade",
+   "style": "Electro",
+   "bpm": 128,
+   "from": 0.1,
+   "key": 0,
+   "minor": false,
+   "seconds": 213.1,
+   "hit": 0.10058,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Nivel 1",
+     30.1
+    ],
+    [
+     "Subida",
+     60.1
+    ],
+    [
+     "Drop 1",
+     75.1
+    ],
+    [
+     "Pausa",
+     105.1
+    ],
+    [
+     "Drop 2",
+     150.1
+    ],
+    [
+     "Final",
+     180.1
+    ]
+   ],
+   "file": "canciones/arcade.mp3",
+   "bytes": 3410769
+  },
+  {
+   "id": "espejos",
+   "name": "Espejos",
+   "style": "Disco",
+   "bpm": 118.00014,
+   "from": 0.1,
+   "key": 2,
+   "minor": true,
+   "seconds": 182.083,
+   "hit": 0.1015,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Ritmo",
+     16.3712
+    ],
+    [
+     "Estribillo 1",
+     48.9135
+    ],
+    [
+     "Pausa",
+     81.4558
+    ],
+    [
+     "Solo",
+     97.727
+    ],
+    [
+     "Estribillo 2",
+     113.9982
+    ],
+    [
+     "Final",
+     146.5405
+    ]
+   ],
+   "file": "canciones/espejos.mp3",
+   "bytes": 2914258
+  },
+  {
+   "id": "terraza",
+   "name": "Terraza",
+   "style": "Reguetón",
+   "bpm": 94.00015,
+   "from": 0.1,
+   "key": 9,
+   "minor": true,
+   "seconds": 207.355,
+   "hit": 0.10065,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Guitarra",
+     20.5255
+    ],
+    [
+     "Ritmo",
+     40.951
+    ],
+    [
+     "Estribillo 1",
+     81.802
+    ],
+    [
+     "Pausa",
+     122.653
+    ],
+    [
+     "Estribillo 2",
+     143.0785
+    ],
+    [
+     "Final",
+     183.9295
+    ]
+   ],
+   "file": "canciones/terraza.mp3",
+   "bytes": 3318610
+  },
+  {
+   "id": "costa",
+   "name": "Costa",
+   "style": "Reguetón",
+   "bpm": 98.00002,
+   "from": 0.1,
+   "key": 5,
+   "minor": false,
+   "seconds": 199.018,
+   "hit": 0.10079,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Playa",
+     19.6918
+    ],
+    [
+     "Ritmo",
+     39.2837
+    ],
+    [
+     "Estribillo 1",
+     78.4673
+    ],
+    [
+     "Pausa",
+     117.651
+    ],
+    [
+     "Estribillo 2",
+     137.2428
+    ],
+    [
+     "Final",
+     176.4265
+    ]
+   ],
+   "file": "canciones/costa.mp3",
+   "bytes": 3185360
+  },
+  {
+   "id": "tiza",
+   "name": "Tiza",
+   "style": "Hip hop",
+   "bpm": 90,
+   "from": 0.1,
+   "key": 4,
+   "minor": true,
+   "seconds": 216.433,
+   "hit": 0.10173,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Piano",
+     21.4333
+    ],
+    [
+     "Estrofa",
+     42.7667
+    ],
+    [
+     "Estribillo 1",
+     85.4333
+    ],
+    [
+     "Pausa",
+     128.1
+    ],
+    [
+     "Estribillo 2",
+     149.4333
+    ],
+    [
+     "Final",
+     192.1
+    ]
+   ],
+   "file": "canciones/tiza.mp3",
+   "bytes": 3464143
+  },
+  {
+   "id": "zapatillas",
+   "name": "Zapatillas",
+   "style": "Funk",
+   "bpm": 102.00016,
+   "from": 0.1,
+   "key": 9,
+   "minor": true,
+   "seconds": 228.982,
+   "hit": 0.10108,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Bajo",
+     18.9235
+    ],
+    [
+     "Ritmo",
+     37.747
+    ],
+    [
+     "Estribillo 1",
+     75.394
+    ],
+    [
+     "Ruptura",
+     113.041
+    ],
+    [
+     "Solo",
+     131.8645
+    ],
+    [
+     "Estribillo 2",
+     169.5115
+    ],
+    [
+     "Final",
+     207.1585
+    ]
+   ],
+   "file": "canciones/zapatillas.mp3",
+   "bytes": 3664597
+  },
+  {
+   "id": "trueno",
+   "name": "Trueno",
+   "style": "Trap",
+   "bpm": 139.99951,
+   "from": 0.1,
+   "key": 4,
+   "minor": true,
+   "seconds": 181.386,
+   "hit": 0.10054,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Piano",
+     13.8143
+    ],
+    [
+     "Estrofa",
+     27.5287
+    ],
+    [
+     "Subida",
+     54.9573
+    ],
+    [
+     "Drop 1",
+     68.6717
+    ],
+    [
+     "Pausa",
+     96.1003
+    ],
+    [
+     "Drop 2",
+     123.529
+    ],
+    [
+     "Final",
+     150.9577
+    ]
+   ],
+   "file": "canciones/trueno.mp3",
+   "bytes": 2903121
+  },
+  {
+   "id": "cohete",
+   "name": "Cohete",
+   "style": "Drum and bass",
+   "bpm": 173.99973,
+   "from": 0.1,
+   "key": 11,
+   "minor": true,
+   "seconds": 201.721,
+   "hit": 0.10152,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Nubes",
+     22.169
+    ],
+    [
+     "Subida",
+     44.238
+    ],
+    [
+     "Drop 1",
+     55.2725
+    ],
+    [
+     "Pausa",
+     99.4105
+    ],
+    [
+     "Drop 2",
+     132.514
+    ],
+    [
+     "Final",
+     176.652
+    ]
+   ],
+   "file": "canciones/cohete.mp3",
+   "bytes": 3228753
+  }
+ ]
+}
