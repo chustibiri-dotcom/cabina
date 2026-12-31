@@ -158,6 +158,11 @@ test('un disco que está sonando no se quita sin avisar', IPHONE, async (page) =
   await start(page); await until(async () => (await deck(page, 0)).loud > 0.05); await openCrate(page); await page.tap('dialog .sides [data-value="0"]'); await page.tap('[data-song=tiza]'); await said(page, /naranja está sonando/); assert.equal((await deck(page, 0)).song, 'neon'); await page.locator('.toast button', { hasText: 'Cambiar ya' }).tap(); await closed(page); await until(async () => (await deck(page, 0)).song === 'tiza');
 });
 
+test('con la conexión lenta, el play se queda apuntado y la canción arranca al llegar', IPHONE, async (page) => {
+  let free; const wait = new Promise((r) => { free = r; }); await page.route('**/canciones/neon.mp3', async (r) => { await wait; await r.continue(); }); await page.reload(); await ready(page, false); await page.waitForFunction(() => cabina.desk.decks[0].loading); await page.evaluate(() => cabina.coach.leave());
+  await page.tap('.deck.a .play'); await page.waitForTimeout(250); assert.equal(await page.locator('dialog').count(), 0, 'no abre la maleta'); assert.match(await text(page, '.deck.a .note'), /en cuanto esté/); free(); await until(async () => (await deck(page, 0)).playing); await loud(page);
+});
+
 test('«Combinan» enseña solo las que van con lo que hay en el otro plato', IPAD, async (page) => { await openCrate(page); await page.tap('dialog [data-value=combinan]'); const list = await page.$$eval('.record', (all) => all.map((x) => x.dataset.song)); assert.ok(list.length >= 3 && list.length < 12, String(list)); assert.ok(!list.includes('trueno') && !list.includes('tiza'), String(list)); });
 
 test('una canción desde un archivo: la estudia, se puede pinchar, y sigue ahí al volver', IPHONE, async (page) => {

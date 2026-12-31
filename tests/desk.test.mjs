@@ -35,6 +35,15 @@ test('marcha y pausa responden al momento, aunque la mesa tarde en contestar', a
   engine.report.decks[0].playing = true; desk.heard(); assert.equal(desk.playing(0), false, 'un informe atrasado no le hace dudar'); for (let i = 0; i < 12; i++) desk.heard(); assert.equal(desk.playing(0), true, 'pero al final manda la mesa');
 });
 
+test('si se le da al play mientras el disco se abre, arranca en cuanto está', async () => {
+  let free; const { desk, sent } = setup({ slow: { neon: new Promise((r) => { free = r; }) } }), played = () => sent.filter((o) => o[0] === 'play').length, waiting = desk.load(0, 'neon'); assert.equal(desk.toggle(0), true); assert.equal(desk.decks[0].loading.go, true); assert.equal(played(), 0); free(); assert.equal(await waiting, true); assert.deepEqual(sent.at(-1), ['play', 0]); assert.equal(desk.playing(0), true);
+  const second = setup({ slow: { neon: new Promise((r) => { free = r; }) } }), more = second.desk.load(1, 'neon'); second.desk.toggle(1); second.desk.toggle(1); assert.equal(second.desk.decks[1].loading.go, false, 'otro toque lo deja en nada'); free(); await more; assert.equal(second.sent.some((o) => o[0] === 'play'), false);
+});
+
+test('con un disco sonando y otro abriéndose, el botón para el que suena', async () => {
+  let free; const { desk, sent, on } = setup({ slow: { sat: new Promise((r) => { free = r; }) } }); await desk.load(0, 'neon'); on(0, { loud: 0.5 }); const waiting = desk.load(0, 'sat', { sure: true }); desk.toggle(0); assert.deepEqual(sent.at(-1), ['pause', 0]); free(); await waiting; assert.equal(sent.some((o) => o[0] === 'play'), false);
+});
+
 test('el tempo no se sale del recorrido, se clava en el centro y el recorrido se puede ampliar', async () => {
   const { desk, sent } = setup(); await desk.load(0, 'neon'); desk.tempo(0, 1.2); assert.equal(desk.decks[0].tempo, 1.08); desk.slide(0, 0.012); assert.equal(desk.decks[0].tempo, 1); desk.slide(0, -0.5); assert.ok(Math.abs(desk.decks[0].tempo - 0.96) < 1e-9); assert.ok(Math.abs(desk.at(0) + 0.5) < 1e-9); desk.range(0, 0.16); assert.ok(Math.abs(desk.decks[0].tempo - 0.96) < 1e-9, 'al ampliar no cambia lo que suena'); assert.ok(Math.abs(desk.at(0) + 0.25) < 1e-9); assert.deepEqual(last(sent, 'tempo')[0], 'tempo'); assert.ok(Math.abs(desk.bpm(0) - 126 * 0.96) < 1e-9);
 });

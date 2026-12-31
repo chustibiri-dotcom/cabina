@@ -21,15 +21,17 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
     try {
       const { track, wave } = await crate.open(id, (step) => { if (turn === turns[d]) { deck.loading.step = step; onChange(); } }); if (turn !== turns[d]) return false;
       const fresh = crate.song(id) ?? song, points = asList(crate.points(id)); engine.load(d, track, { at: at ?? points.find(Boolean)?.at ?? 0 });
-      Object.assign(deck, { song: fresh, wave, grid: { bpm: track.bpm, from: track.from }, points, loading: null }); want[d] = null;
-      if (at === undefined) { for (const name of KNOBS) knob(d, name, 0); tempo(d, 1); } else engine.send('tempo', d, deck.tempo); onChange(); return true;
+      const { go } = deck.loading; Object.assign(deck, { song: fresh, wave, grid: { bpm: track.bpm, from: track.from }, points, loading: null }); want[d] = null;
+      if (at === undefined) { for (const name of KNOBS) knob(d, name, 0); tempo(d, 1); } else engine.send('tempo', d, deck.tempo); if (go) run(d, true); onChange(); return true;
     } catch (error) { if (turn === turns[d]) { deck.loading = null; say(error.message); onChange(); } return false; }
   }
   /** Tras empezar el audio de nuevo: cada disco, donde iba. */
   const restore = (was) => Promise.all(was.map((r, d) => (r.loaded && decks[d].song ? load(d, decks[d].song.id, { at: r.seconds, sure: true }) : null)));
 
   const playing = (d) => want[d]?.on ?? (heard(d).playing && !heard(d).preview);
-  function toggle(d) { if (!decks[d].song) return false; const on = !playing(d); engine.send(on ? 'play' : 'pause', d); want[d] = { on, left: PATIENCE }; onChange(); return true; }
+  function run(d, on) { engine.send(on ? 'play' : 'pause', d); want[d] = { on, left: PATIENCE }; }
+  /** Marcha y pausa. Si el disco se está abriendo, se queda apuntado y arranca en cuanto está. */
+  function toggle(d) { const { song, loading } = decks[d], on = !playing(d); if (loading && on) loading.go = !loading.go; else if (song) run(d, on); else return false; onChange(); return true; }
   /** Ha llegado un informe de la mesa. */
   function seen() { for (const d of [0, 1]) { const w = want[d]; if (w && (--w.left <= 0 || (heard(d).playing && !heard(d).preview) === w.on)) want[d] = null; } }
 
