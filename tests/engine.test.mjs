@@ -69,3 +69,5 @@ test('con el cable partido, a un lado va la mezcla y al otro la escucha', async 
   const { w, engine } = make(); await engine.open(); const node = w.worklets[0], ears = node.outs.filter(([out]) => out === 1).map(([, n]) => n); assert.ok(ears.length); const [ctx] = w.contexts;
   assert.equal(engine.meters().split, 0); engine.split = true; w.advance(1); const m = engine.meters(); assert.ok(m.split > 0.99 && m.plain < 0.01); assert.ok(ears.some((n) => reaches(n, ctx.destination))); engine.split = false; w.advance(1); assert.ok(engine.meters().plain > 0.99);
 });
+
+test('mientras se graba la voz, la música se calla y luego vuelve a su volumen', async () => { const { w, engine } = make(), after = () => { w.advance(0.5); return engine.meters().volume; }; await engine.open(); engine.volume = 0.8; assert.ok(Math.abs(after() - 0.64) < 1e-9); engine.hush(true); assert.equal(after(), 0); engine.volume = 0.5; assert.equal(after(), 0, 'sigue callada'); engine.hush(false); assert.ok(Math.abs(after() - 0.25) < 1e-9); });

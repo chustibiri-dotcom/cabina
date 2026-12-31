@@ -352,6 +352,15 @@ halloween=halloween
 fuego artificial|fuegos artificiales|petardo|pirotecnia=fireworks
 artificial=artificial
 
+# Estilos de música
+regueton|reggaeton|perreo|dembow=reggaeton
+tecno=techno
+verano|veraniego|veraniega=summer
+bailar|baile|bailable=dance
+oscura=dark
+tranquila=chill
+rapida=fast
+
 # Música e instrumentos
 musica=music
 cancion|melodia=melody

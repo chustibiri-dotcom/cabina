@@ -49,9 +49,13 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
   /** Salta a un punto; si está vacío, lo guarda aquí. Dice qué ha hecho. */
   function point(d, i) {
     const deck = decks[d]; if (!deck.song) return null; if (deck.points[i]) { engine.send('point', d, deck.points[i].at); want[d] = null; return 'salta'; }
-    const now = Math.max(0, engine.seconds(d)), at = snap && deck.grid.bpm ? Math.max(0, nearestBeat(deck.grid, now)) : now; deck.points = deck.points.map((p, k) => (k === i ? { name: `Punto ${i + 1}`, at } : p)); keep(d); return 'guarda';
+    const at = spot(d); deck.points = deck.points.map((p, k) => (k === i ? { name: `Punto ${i + 1}`, at } : p)); keep(d); return 'guarda';
   }
   function clearPoint(d, i) { const deck = decks[d], was = deck.points[i], { id } = deck.song; const put = (value) => { const points = asList(crate.points(id)).map((p, k) => (k === i ? value : p)); crate.setPoints(id, points); for (const one of decks) if (one.song?.id === id) one.points = points; onChange(); }; put(null); return () => put(was); }
+
+  const spot = (d) => { const deck = decks[d], now = Math.max(0, engine.seconds(d)); return snap && deck.grid.bpm ? Math.max(0, nearestBeat(deck.grid, now)) : now; }, change = (d, i, patch) => { const deck = decks[d]; if (!deck.points[i]) return; deck.points = deck.points.map((p, k) => (k === i ? { ...p, ...patch } : p)); keep(d); };
+  function namePoint(d, i, name) { const clean = name.trim().slice(0, 16); if (clean) change(d, i, { name: clean }); }
+  const movePoint = (d, i) => change(d, i, { at: spot(d) });
 
   function loop(d, beats) { if (!decks[d].song) return; if (!decks[d].grid.bpm) { noBeat(d); return; } engine.send('loopFor', d, beats); }
   function fx(d, name, on) { if (!decks[d].song) return; decks[d].held[on ? 'add' : 'delete'](name); engine.send('fx', d, name, on); onChange(); }
@@ -64,7 +68,7 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
   }
 
   return {
-    decks, load, restore, playing, toggle, heard: seen, tempo, knob, range, match, point, clearPoint, loop, fx, gap, bpm,
+    decks, load, restore, playing, toggle, heard: seen, tempo, knob, range, match, point, clearPoint, namePoint, movePoint, loop, fx, gap, bpm,
     slide: (d, pos) => tempo(d, 1 + (Math.abs(pos) < NOTCH ? 0 : clamp(pos, -1, 1)) * decks[d].range), at: (d) => (decks[d].tempo - 1) / decks[d].range,
     cueDown: (d) => engine.send('cueDown', d), cueUp: (d) => engine.send('cueUp', d), bend: (d, way) => engine.send('bend', d, way), grab: (d) => engine.send('grab', d), drag: (d, by) => engine.send('drag', d, by), drop: (d) => engine.send('drop', d),
     /** Ir a otro sitio de la canción: si está sonando, sin perder el ritmo. */

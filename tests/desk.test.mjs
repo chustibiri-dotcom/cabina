@@ -51,6 +51,11 @@ test('un punto vacío se guarda donde va la canción, a tiempo; uno lleno salta'
   const undo = desk.clearPoint(0, 4); assert.equal(desk.decks[0].points[4], null); undo(); assert.equal(desk.decks[0].points[4].at, made.at); desk.snap = false; assert.deepEqual(last(sent, 'snap'), ['snap', null, false]); desk.point(0, 5); assert.ok(Math.abs(desk.decks[0].points[5].at - (0.1 + 60 / 126 * 10.3)) < 1e-6, 'sin «a ritmo», justo donde se toca');
 });
 
+test('a un punto se le puede cambiar el nombre o traerlo a donde va la canción', async () => {
+  const { desk, crate, engine } = setup(); await desk.load(0, 'neon'); desk.point(0, 4); const was = desk.decks[0].points[4]; desk.namePoint(0, 4, '  Estribillo '); assert.deepEqual(desk.decks[0].points[4], { name: 'Estribillo', at: was.at }); assert.equal(crate.points('neon')[4].name, 'Estribillo'); desk.namePoint(0, 4, ' '); assert.equal(desk.decks[0].points[4].name, 'Estribillo');
+  engine.seconds = () => 20.03; desk.movePoint(0, 4); const { name, at } = desk.decks[0].points[4]; assert.equal(name, 'Estribillo'); assert.ok(Math.abs(at - 20.03) < 0.25 && Math.abs((at - 0.1) / (60 / 126) - Math.round((at - 0.1) / (60 / 126))) < 1e-6, 'en un golpe'); desk.movePoint(0, 7); assert.equal(desk.decks[0].points[7], null, 'uno vacío no se mueve');
+});
+
 test('los puntos son de la canción: valen en los dos platos', async () => { const { desk } = setup(); await desk.load(0, 'neon'); await desk.load(1, 'neon'); desk.point(0, 6); assert.deepEqual(desk.decks[1].points[6], desk.decks[0].points[6]); });
 
 test('bucles y efectos', async () => {

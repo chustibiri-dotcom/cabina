@@ -2,6 +2,7 @@
 import { readTitle } from './analyze.js';
 
 const LONGEST = 12 * 60, SHORTEST = 8, PADS = 8; // segundos, segundos y puntos por canción
+const HEAVY = 60000; // bytes por segundo: por encima es audio sin comprimir
 const num = (v, min, max, fallback = null) => (Number.isFinite(v) && v >= min && v <= max ? v : fallback), words = (v, max = 60) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const cleanMarks = (raw) => (Array.isArray(raw) ? raw.filter((m) => Array.isArray(m) && words(m[0]) && num(m[1], 0, 1e4) !== null).slice(0, PADS).map(([n, s]) => [n.slice(0, 16), s]) : []);
 const cleanPoint = (p) => (p && num(p.at, 0, 1e4) !== null ? { name: words(p.name, 16) ?? 'Punto', at: p.at } : null), cleanGrid = (g) => (g && num(g.bpm, 30, 260) && num(g.from, -60, 1e4) !== null ? { bpm: g.bpm, from: g.from } : null);
@@ -16,7 +17,7 @@ export function cleanSong(raw) {
 /** «mi_cancion-final.mp3» → «Mi cancion final» */
 export function nameFromFile(file) { const name = String(file ?? '').replace(/\.[^.]*$/, '').replace(/[_\-.]+/g, ' ').replace(/^\s*\d{1,2}\s+(?=\S)/, '').replace(/\s+/g, ' ').trim(); return name ? (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 60) : 'Mi canción'; }
 
-export function createCrate({ store, state, catalog, decode, ear, download, clock = () => Date.now(), onError = () => {} }) {
+export function createCrate({ store, state, catalog, decode, ear, download, shrink, clock = () => Date.now(), onError = () => {} }) {
   const house = new Map(catalog.songs.map((s) => [s.id, { ...s, source: 'casa' }])), own = new Map(store.saved.songs.map(cleanSong).filter(Boolean).map((s) => [s.id, s])), attempt = (promise) => Promise.resolve(promise).catch(onError);
   const table = (key) => { const t = state.get(key); return t && typeof t === 'object' ? t : {}; }, patch = (key, id, value) => { const { [id]: _, ...rest } = table(key); state.set(key, value === null ? rest : { ...rest, [id]: value }); }, base = (id) => own.get(id) ?? house.get(id) ?? null;
 
@@ -53,7 +54,8 @@ export function createCrate({ store, state, catalog, decode, ear, download, cloc
     /** Mete una canción nueva: la escucha entera, le saca el ritmo y la guarda. */
     async add({ bytes, mime = 'audio/mpeg', file, name, tags = {}, source = 'archivo', made, credit, asked = null }, step = () => {}) {
       step('Abriendo'); const { raw, seconds } = await decoded(bytes.slice(0), mime); if (seconds < SHORTEST) throw new Error('Es muy corta para pincharla: hacen falta 8 segundos. Para sonidos cortos están los botones de colores.');
-      step('Buscando el ritmo'); const said = readTitle(file ?? name), { found } = await ear(raw, { find: true, asked: asked ?? tags.bpm ?? said.bpm ?? null }), stamp = `${clock().toString(36)}${Math.random().toString(36).slice(2, 6)}`, audio = `a-${stamp}`; step('Guardando');
+      step('Buscando el ritmo'); const said = readTitle(file ?? name), { found, left, right, sr } = await ear(raw, { find: true, asked: asked ?? tags.bpm ?? said.bpm ?? null }), stamp = `${clock().toString(36)}${Math.random().toString(36).slice(2, 6)}`, audio = `a-${stamp}`; step('Guardando');
+      if (shrink && bytes.byteLength / seconds > HEAVY) try { ({ bytes, mime } = await shrink({ left, right, sr })); } catch { /* se guarda como vino */ }
       const cover = tags.cover ? `c-${stamp}` : undefined, key = found.key ?? tags.key ?? said.key ?? null, minor = found.key !== null ? found.minor : tags.key !== undefined ? tags.minor : said.minor;
       const s = cleanSong({ id: `mia-${stamp}`, name: name ?? tags.title ?? nameFromFile(file), artist: tags.artist, bpm: found.bpm, from: found.from, key, minor, seconds, hit: found.hit, marks: found.marks, audio, cover, source, made, credit, created: clock() });
       await store.putAudio(audio, { bytes, mime }); if (cover) await store.putAudio(cover, { bytes: tags.cover.bytes, mime: tags.cover.mime }); await store.put('songs', s); own.set(s.id, s); return s;

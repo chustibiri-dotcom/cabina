@@ -13,11 +13,13 @@ export function createEngine({
   Context = globalThis.AudioContext ?? globalThis.webkitAudioContext, Node = globalThis.AudioWorkletNode, session = globalThis.navigator?.audioSession, url = new URL('./worklet.js', import.meta.url),
   later = (fn, ms) => setTimeout(fn, ms), wall = () => performance.now() / 1000, onStuck = nothing, onLost = nothing, onReport = nothing,
 } = {}) {
-  let ctx, graph, post = null, stale = false, proved = false, mix = false, capturing = false, volume = 1, split = false, smooth = createSmooth(), report = { at: 0, decks: [EMPTY, EMPTY] }, opening = null;
+  let ctx, graph, post = null, stale = false, proved = false, mix = false, capturing = false, hushed = false, volume = 1, split = false, smooth = createSmooth(), report = { at: 0, decks: [EMPTY, EMPTY] }, opening = null;
   const kept = new Map(), shots = new Map(); let outbox = [];
 
   function setSession() { const type = capturing ? 'play-and-record' : mix ? 'ambient' : 'playback'; if (session && session.type !== type) try { session.type = type; } catch { /* iOS antiguo */ } }
   function create() { try { return new Context({ latencyHint: 'interactive', sampleRate: OUTPUT_RATE }); } catch { return new Context({ latencyHint: 'interactive' }); } }
+
+  const loud = () => (hushed ? 0 : volume ** 2);
 
   /** Abre el audio (se puede hacer antes del primer toque: se queda esperando). @returns {Promise<'hilo'|'página'>} */
   function open() {
@@ -25,7 +27,7 @@ export function createEngine({
     setSession(); ctx = create(); post = null; stale = false; proved = false; shots.clear(); smooth = createSmooth(); report = { at: 0, decks: [EMPTY, EMPTY] };
     if (was) outbox = [...kept.values()].map((order) => [order]);
     const gain = (value = 1) => { const n = ctx.createGain(); n.gain.value = value; return n; }, mono = (value) => { const n = gain(value); n.channelCount = 1; n.channelCountMode = 'explicit'; return n; };
-    const music = gain(), pads = gain(), master = gain(volume ** 2), limiter = ctx.createDynamicsCompressor(), output = gain(0.82), analyser = ctx.createAnalyser(), plain = gain(split ? 0 : 1), left = mono(split ? 1 : 0), right = mono(split ? 0.9 : 0), sides = ctx.createChannelMerger(2);
+    const music = gain(), pads = gain(), master = gain(loud()), limiter = ctx.createDynamicsCompressor(), output = gain(0.82), analyser = ctx.createAnalyser(), plain = gain(split ? 0 : 1), left = mono(split ? 1 : 0), right = mono(split ? 0.9 : 0), sides = ctx.createChannelMerger(2);
     limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.15; // y `output` le quita la subida que hace por su cuenta
     music.connect(master); pads.connect(master); master.connect(limiter); limiter.connect(output); output.connect(analyser); output.connect(plain); plain.connect(ctx.destination);
     output.connect(left); left.connect(sides, 0, 0); right.connect(sides, 0, 1); sides.connect(ctx.destination); analyser.fftSize = 1024; // con el cable partido: a un lado la mezcla, al otro la escucha
@@ -92,7 +94,8 @@ export function createEngine({
     /** ¿Puede sonar algo ya, al apoyar el dedo, sin despertar nada? */
     get instant() { return ctx?.state === 'running' && !stale; }, get stale() { return stale; },
     get mix() { return mix; }, set mix(value) { mix = value; setSession(); }, get capturing() { return capturing; }, set capturing(value) { capturing = value; setSession(); },
-    get volume() { return volume; }, set volume(value) { volume = Math.min(1, Math.max(0, value)); if (graph) glide(graph.master.gain, volume ** 2, 0.05); },
+    get volume() { return volume; }, set volume(value) { volume = Math.min(1, Math.max(0, value)); if (graph) glide(graph.master.gain, loud(), 0.05); },
+    /** Callar todo mientras se graba la voz, sin parar los discos. */ hush(on) { hushed = on; if (graph) glide(graph.master.gain, loud(), 0.05); },
     get split() { return split; }, set split(on) { split = on; if (graph) { glide(graph.plain.gain, on ? 0 : 1, 0.05); glide(graph.left.gain, on ? 1 : 0, 0.05); glide(graph.right.gain, on ? 0.9 : 0, 0.05); } },
   };
 }
