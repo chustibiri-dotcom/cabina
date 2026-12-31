@@ -37,7 +37,7 @@ export function createDeckView({ d, app }) {
 
   // —— Marcha ——
   const cue = onHold(h('button', { type: 'button', class: 'key cue', 'aria-label': `Cue del plato ${name}: vuelve al principio y, si lo mantienes, suena` }, 'CUE'), () => { desk.cueDown(d); app.wake(); }, () => desk.cueUp(d));
-  const play = onTap(h('button', { type: 'button', class: 'key play' }, glyph('play')), () => { if (!desk.toggle(d)) app.openCrate(d); app.did('play', d); app.wake(); }), sync = onTap(h('button', { type: 'button', class: 'key sync', 'aria-label': `Cuadrar el plato ${name} con el otro` }, 'Cuadrar'), () => { if (desk.match(d)) app.did('match', d); });
+  const play = onTap(h('button', { type: 'button', class: 'key play' }, glyph('play')), () => { if (!desk.toggle(d)) app.openCrate(d); app.did('play', d); app.wake(); }), sync = onTap(h('button', { type: 'button', class: 'key sync', 'aria-label': `Cuadrar el plato ${name} con el otro` }, 'Cuadrar'), () => { if (desk.match(d)) app.did('match', d); app.wake(); });
 
   // —— Puntos, bucles y efectos ——
   const tabs = MODES.map(([id, text]) => h('button', { type: 'button', 'data-mode': id, onclick: () => setMode(id) }, text)), modes = h('div', { class: 'modes', role: 'group', 'aria-label': `Botones del plato ${name}` }, tabs), pads = h('div', { class: 'pads' }); let keys = [];
