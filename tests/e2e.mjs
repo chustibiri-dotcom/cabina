@@ -142,7 +142,7 @@ test('en el iPhone, las pestañas enseñan los mandos de los dos platos', IPHONE
 // ————— La maleta —————
 
 test('tocar un disco en la maleta lo pone en el plato elegido', IPHONE, async (page) => {
-  await openCrate(page); assert.equal(await page.locator('.record').count(), 12); await page.tap('dialog .sides [data-value="1"]'); await page.tap('[data-song=palmeras]'); await closed(page); await until(async () => (await deck(page, 1)).song === 'palmeras'); assert.match(await text(page, '.deck.b .head'), /Palmeras/); assert.equal((await deck(page, 0)).song, 'neon');
+  await openCrate(page); assert.equal(await page.locator('.record').count(), 22); await page.tap('dialog .sides [data-value="1"]'); await page.tap('[data-song=palmeras]'); await closed(page); await until(async () => (await deck(page, 1)).song === 'palmeras'); assert.match(await text(page, '.deck.b .head'), /Palmeras/); assert.equal((await deck(page, 0)).song, 'neon');
   await page.evaluate(() => cabina.state.flush()); await page.reload(); await ready(page); assert.equal((await deck(page, 1)).song, 'palmeras', 'al volver están los mismos discos');
 });
 
@@ -166,10 +166,20 @@ test('con la conexión lenta, el play se queda apuntado y la canción arranca al
 
 test('«Combinan» enseña solo las que van con lo que hay en el otro plato', IPAD, async (page) => { await openCrate(page); await page.tap('dialog [data-value=combinan]'); const list = await page.$$eval('.record', (all) => all.map((x) => x.dataset.song)); assert.ok(list.length >= 3 && list.length < 12, String(list)); assert.ok(!list.includes('trueno') && !list.includes('tiza'), String(list)); });
 
+test('en el iPhone más estrecho, la maleta enseña dos discos por fila y ningún botón se sale de su sitio', { ...IPHONE, viewport: { width: 320, height: 568 } }, async (page) => {
+  await openCrate(page); const seen = await page.evaluate(() => { const tops = [...document.querySelectorAll('.record')].map((x) => Math.round(x.getBoundingClientRect().top)), out = []; for (const el of document.querySelectorAll('dialog .pick button, dialog .foot .key')) { const box = el.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(el); for (const r of range.getClientRects()) if (r.width && (r.left < box.left + 3 || r.right > box.right - 3)) { out.push(`${el.textContent}: ${Math.round(r.left - box.left)} y ${Math.round(box.right - r.right)}`); break; } } return { row: tops.filter((t) => t === tops[0]).length, out }; });
+  assert.deepEqual(seen, { row: 2, out: [] });
+});
+
+for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]]) test(`«Hip hop» enseña las doce canciones de hip hop, cada una con su estilo entero a la vista (${name})`, size, async (page) => {
+  await openCrate(page); await page.tap('dialog [data-value=hiphop]'); const list = await page.$$eval('.record', (all) => all.map((x) => ({ id: x.dataset.song, style: x.querySelector('small').textContent, cut: [...x.querySelectorAll('b, small')].filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 3).map((el) => el.textContent) }))); assert.equal(list.length, 12); assert.deepEqual(list.flatMap((r) => r.cut), [], 'ningún rótulo cortado'); assert.ok(list.some((r) => r.id === 'mango' && r.style === 'Hip hop reggae'));
+  assert.deepEqual(await page.$$eval('dialog .crate-top .pick button', (all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent)), [], 'los filtros caben'); await page.tap('dialog .sides [data-value="1"]'); await page.tap('[data-song=mango]'); await closed(page); await until(async () => (await deck(page, 1)).song === 'mango');
+});
+
 test('una canción desde un archivo: la estudia, se puede pinchar, y sigue ahí al volver', IPHONE, async (page) => {
   await openCrate(page); await page.setInputFiles('#song-files', [{ name: '03 - Mi grupo - La nuestra.wav', mimeType: 'audio/wav', buffer: song(24, 128) }]); await said(page, /está en la maleta, a 128/, 20000); await page.tap('dialog [data-value=mias]'); const mine = page.locator('.record'); assert.equal(await mine.count(), 1); assert.match(await mine.textContent(), /La nuestra.*Mi grupo/); assert.match(await mine.textContent(), /128/);
   await mine.tap(); await closed(page); await until(async () => /128/.test(String((await deck(page, 1)).bpm)) || /128/.test(String((await deck(page, 0)).bpm))); await ready(page); await page.evaluate(() => cabina.state.flush()); await page.reload(); await ready(page); const back = [await deck(page, 0), await deck(page, 1)].find((d) => d.song.startsWith('mia-')); assert.ok(back, 'vuelve a estar puesta'); near(back.bpm, 128, 0.02);
-  await openCrate(page); await page.locator('.dots >> nth=0').tap(); await page.locator('dialog button', { hasText: 'Borrar la canción' }).tap(); await said(page, /borrada/); assert.equal(await page.evaluate(() => cabina.crate.songs().length), 12); await page.locator('.toast button', { hasText: 'Deshacer' }).tap(); await until(() => page.evaluate(() => cabina.crate.songs().length === 13));
+  await openCrate(page); await page.locator('.dots >> nth=0').tap(); await page.locator('dialog button', { hasText: 'Borrar la canción' }).tap(); await said(page, /borrada/); assert.equal(await page.evaluate(() => cabina.crate.songs().length), 22); await page.locator('.toast button', { hasText: 'Deshacer' }).tap(); await until(() => page.evaluate(() => cabina.crate.songs().length === 23));
 });
 
 test('un archivo que no es música lo dice y no estorba a los demás', IPHONE, async (page) => { await openCrate(page); await page.setInputFiles('#song-files', [{ name: 'notas.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('esto no es música') }, { name: 'buena.wav', mimeType: 'audio/wav', buffer: song(24, 100) }]); await said(page, /notas\.mp3/, 15000); await said(page, /Buena.* está en la maleta/, 20000); });
@@ -183,7 +193,7 @@ test('el ritmo de una canción se corrige a mano', IPAD, async (page) => {
 // ————— Los botones de sonidos —————
 
 test('los botones suenan, tienen dos tandas y se les cambia el sonido', IPAD, async (page) => {
-  await page.locator('.shot', { hasText: 'Bocina' }).tap(); await loud(page); await page.tap('.bank'); assert.ok(!(await page.$$eval('.shot', (all) => all.map((b) => b.textContent))).includes('Bocina')); await page.tap('.bank'); await hold(page, '.shot >> nth=0'); await page.waitForSelector('dialog .tile'); await page.locator('.tile', { hasText: 'Sirena' }).tap(); await loud(page); await page.tap('dialog .close'); await closed(page); assert.equal(await text(page, '.shot >> nth=0'), 'Sirena');
+  await page.locator('.shot', { hasText: 'Bocina' }).tap(); await loud(page); await page.tap('.bank'); assert.ok(!(await page.$$eval('.shot', (all) => all.map((b) => b.textContent))).includes('Bocina')); await page.tap('.bank'); await hold(page, '.shot >> nth=0'); await page.waitForSelector('dialog .tile'); await page.locator('.tile', { hasText: /^Sirena$/ }).tap(); await loud(page); await page.tap('dialog .close'); await closed(page); assert.equal(await text(page, '.shot >> nth=0'), 'Sirena');
   await hold(page, '.shot >> nth=0'); await page.locator('dialog button', { hasText: 'Dejarlo vacío' }).tap(); await page.tap('dialog .close'); await closed(page); assert.equal(await page.locator('.shot >> nth=0').getAttribute('aria-label'), 'Poner un sonido en el botón 1'); await page.tap('.shot >> nth=0'); await page.waitForSelector('dialog .tile');
 });
 
@@ -206,7 +216,7 @@ test('sin clave explica qué hace falta; al ponerla se conecta y propone el cand
 
 test('crear una canción: combina con el plato, se ve el precio, y llega a la maleta', IPHONE, async (page, { log, state }) => {
   await page.evaluate(() => cabina.openMake()); await page.waitForSelector('#prompt'); await page.waitForFunction(() => /Crear · unos? \d/.test(document.querySelector('dialog .foot').textContent)); assert.equal(await page.locator('dialog .foot .key').isDisabled(), true, 'sin escribir nada no se puede crear'); await page.fill('#prompt', 'reguetón de verano para saltar'); await page.locator('dialog .pick button', { hasText: 'Naranja' }).tap(); await page.locator('dialog .foot .key').tap(); await closed(page); await said(page, /Creando «/);
-  const order = JSON.parse(log.find((l) => l.startsWith('encargo')).slice(8)); assert.match(order.prompt, /126 BPM/); assert.match(order.prompt, /A minor/i); assert.ok(order.duration_seconds >= 60); await openCrate(page); await page.waitForSelector('dialog .progress'); state.wait = false; await said(page, /ya está en la maleta/, 20000); assert.equal(await page.evaluate(() => cabina.crate.songs().length), 13); await page.locator('.toast button', { hasText: 'Ponerla' }).tap(); await until(async () => /^ia|^c-|^m-/.test((await deck(page, 0)).song) || (await deck(page, 0)).song.length > 9);
+  const order = JSON.parse(log.find((l) => l.startsWith('encargo')).slice(8)); assert.match(order.prompt, /126 BPM/); assert.match(order.prompt, /A minor/i); assert.ok(order.duration_seconds >= 60); await openCrate(page); await page.waitForSelector('dialog .progress'); state.wait = false; await said(page, /ya está en la maleta/, 20000); assert.equal(await page.evaluate(() => cabina.crate.songs().length), 23); await page.locator('.toast button', { hasText: 'Ponerla' }).tap(); await until(async () => /^ia|^c-|^m-/.test((await deck(page, 0)).song) || (await deck(page, 0)).song.length > 9);
 }, { keys: { venice: 'buena' }, waiting: true });
 
 test('crear una canción cantada: la letra puede ser la propia o la inventa la IA', IPAD, async (page, { log }) => {

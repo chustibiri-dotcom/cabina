@@ -30,21 +30,26 @@ function likeItself(curve, lag, mean) { const whole = Math.floor(lag), part = la
 /** Lo que late una curva a esa frecuencia, de 0 a 1. */
 function beating(curve, hz) { const c = Math.cos(2 * Math.PI * hz / RATE), s = Math.sin(2 * Math.PI * hz / RATE); let re = 0, im = 0, x = 1, y = 0; for (let i = 0; i < curve.length; i++) { const v = curve[i]; re += v * x; im += v * y; const nx = x * c - y * s; y = x * s + y * c; x = nx; if ((i & 1023) === 1023) { const m = 1 / Math.hypot(x, y); x *= m; y *= m; } } return Math.hypot(re, im); }
 
-function tempoOf(curve, asked) {
-  const mean = sum(curve) / curve.length, score = (bpm) => { const beat = 60 / bpm * RATE; let s = 0, w = 0; for (const [beats, k] of [[1, 1], [2, 0.8], [4, 0.7]]) if (beats * beat < curve.length * 0.7) { s += k * likeItself(curve, beats * beat, mean); w += k; } return w ? s / w : 0; };
-  let best = { bpm: null, sure: 0, value: 0 }; if (mean <= 0 || curve.length < 4 * RATE) return best;
-  for (let bpm = 66; bpm <= 184; bpm += 0.5) { const sure = score(bpm), value = Math.max(0, sure) * Math.exp(-0.5 * (Math.log2(bpm / 116) / 0.6) ** 2); if (value > best.value) best = { bpm, sure, value }; }
-  if (asked) { const near = Math.max(...[-2, -1, 0, 1, 2].map((k) => score(asked * (1 + k * 0.003)))); if (near > 0.55 * best.sure) best = { bpm: asked, sure: near }; }
-  if (!best.bpm) return best;
-  // Medio por ciento de error son varios tiempos al cabo de una canción: se afina hasta que todos los golpes caen a la vez.
-  const total = sum(curve), T = curve.length / RATE, step = 60 / T / 16, span = Math.max(best.bpm * 0.012, 0.8), all = (bpm) => [1, 2, 4].reduce((s, k) => s + beating(curve, bpm / 60 * k), 0) / total, tries = []; for (let bpm = best.bpm - span; bpm <= best.bpm + span; bpm += step) tries.push([bpm, all(bpm)]);
-  let at = 0; for (let i = 0; i < tries.length; i++) if (tries[i][1] > tries[at][1]) at = i;
-  const [, p] = tries[at], l = tries[at - 1]?.[1] ?? p, r = tries[at + 1]?.[1] ?? p, bend = l - 2 * p + r; return { bpm: tries[at][0] + (bend < 0 ? 0.5 * (l - r) / bend * step : 0), sure: best.sure };
+/** El tempo exacto cerca de `bpm`, y cuántos golpes recoge su rejilla de negras, corcheas y semicorcheas. */
+function gridAt(curve, bpm, fine) {
+  const total = sum(curve) || 1, step = 60 / (curve.length / RATE) / fine, span = Math.max(bpm * 0.012, 0.8), tries = []; for (let b = bpm - span; b <= bpm + span; b += step) tries.push([b, [1, 2, 4].reduce((s, k) => s + beating(curve, b / 60 * k), 0) / total]);
+  let at = 0; for (let i = 0; i < tries.length; i++) if (tries[i][1] > tries[at][1]) at = i; const [, p] = tries[at], l = tries[at - 1]?.[1] ?? p, r = tries[at + 1]?.[1] ?? p, bend = l - 2 * p + r; return { bpm: tries[at][0] + (bend < 0 ? 0.5 * (l - r) / bend * step : 0), full: p };
 }
 
-/** Dónde caen los golpes dentro de un tiempo: se pliega la canción entera sobre un solo tiempo y se mira dónde se amontona. */
+function tempoOf(curve, asked) {
+  const mean = sum(curve) / curve.length, score = (bpm) => { const beat = 60 / bpm * RATE; let s = 0, w = 0; for (const [beats, k] of [[1, 1], [2, 0.8], [4, 0.7]]) if (beats * beat < curve.length * 0.7) { s += k * likeItself(curve, beats * beat, mean); w += k; } return w ? s / w : 0; }, usual = (bpm) => Math.exp(-0.5 * (Math.log2(bpm / 108) / 0.45) ** 2);
+  let best = { bpm: null, sure: 0, value: 0 }; if (mean <= 0 || curve.length < 4 * RATE) return best;
+  for (let bpm = 66; bpm <= 184; bpm += 0.5) { const sure = score(bpm), value = Math.max(0, sure) * usual(bpm); if (value > best.value) best = { bpm, sure, value }; } if (!best.bpm) return best;
+  // Un ritmo a contratiempo (reguetón, trap…) también se parece a sí mismo cada tres semicorcheas, y cualquiera, al doble y a la mitad. De los tempos parientes vale el que recoge más golpes en su rejilla.
+  const middle = curve.subarray(Math.max(0, curve.length / 2 - 30 * RATE), curve.length / 2 + 30 * RATE), first = best.bpm; let top = 0;
+  for (const k of [1, 3 / 4, 4 / 3, 2 / 3, 3 / 2, 4 / 5, 5 / 4, 1 / 2, 2, 3 / 8, 8 / 3]) { const bpm = first * k; if (bpm < 66 || bpm > 184) continue; const sure = score(bpm), value = Math.max(0, sure) * usual(bpm) * gridAt(middle, bpm, 10).full; if (value > top) { top = value; best = { bpm, sure }; } }
+  if (asked) { const near = Math.max(...[-2, -1, 0, 1, 2].map((k) => score(asked * (1 + k * 0.003)))); if (near > 0.55 * best.sure) best = { bpm: asked, sure: near }; }
+  return { bpm: gridAt(curve, best.bpm, 16).bpm, sure: best.sure }; // medio por ciento de error son varios tiempos al cabo de una canción: se afina hasta que todos los golpes caen a la vez
+}
+
+/** Dónde caen los golpes dentro de una corchea: se pliega la canción entera sobre una sola y se mira dónde se amontona. */
 function phaseOf({ kick, snap, count }, bpm) {
-  const beat = 60 / bpm * RATE, bins = 96, fold = new Float64Array(bins); for (let i = 0; i < count; i++) { const v = kick[i] + 0.3 * snap[i]; if (!v) continue; const p = (i / beat - Math.floor(i / beat)) * bins, j = Math.floor(p), f = p - j; fold[j] += v * (1 - f); fold[(j + 1) % bins] += v * f; }
+  const beat = 30 / bpm * RATE, bins = 64, fold = new Float64Array(bins); for (let i = 0; i < count; i++) { const v = kick[i] + 0.3 * snap[i]; if (!v) continue; const p = (i / beat - Math.floor(i / beat)) * bins, j = Math.floor(p), f = p - j; fold[j] += v * (1 - f); fold[(j + 1) % bins] += v * f; }
   const soft = Array.from(fold, (_, i) => 0.5 * fold[i] + 0.25 * (fold[(i + 1) % bins] + fold[(i + bins - 1) % bins])); let top = 0; for (let i = 0; i < bins; i++) if (soft[i] > soft[top]) top = i;
   let s = 0, w = 0; for (let k = -2; k <= 2; k++) { const v = fold[(top + k + bins) % bins]; s += k * v; w += v; } return ((top + (w ? s / w : 0)) / bins * beat + 0.35) / RATE; // un golpe se nota, de media, un poco después de empezar
 }
@@ -55,9 +60,9 @@ function makeFft(n) {
   return (re, im) => { for (let i = 0; i < n; i++) if (i < flip[i]) { const j = flip[i]; let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } for (let len = 2; len <= n; len <<= 1) { const half = len >> 1, jump = n / len; for (let i = 0; i < n; i += len) for (let k = 0; k < half; k++) { const p = i + k, q = p + half, c = cos[k * jump], s = sin[k * jump], xr = re[q] * c - im[q] * s, xi = re[q] * s + im[q] * c; re[q] = re[p] - xr; im[q] = im[p] - xi; re[p] += xr; im[p] += xi; } } };
 }
 const SIZE = 4096, fft = makeFft(SIZE), HANN = Float64Array.from({ length: SIZE }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / SIZE));
-/** Las doce notas que suenan en cada tiempo, sin los armónicos de las graves. `at`: segundos. */
-function notesAt({ left, right, sr }, times) {
-  const step = Math.max(1, Math.round(sr / 8000)), rate = sr / step, k = scaleOf(left) / 2 / step, from = Math.ceil(60 / rate * SIZE), to = Math.floor(1800 / rate * SIZE), note = Uint8Array.from({ length: to }, (_, i) => (i ? Math.round(69 + 12 * Math.log2(i * rate / SIZE / 440)) : 0)), re = new Float64Array(SIZE), im = new Float64Array(SIZE); let flat = 0;
+/** Las doce notas que suenan a partir de cada momento de `times` (en segundos) y durante `long`, sin los armónicos de las graves. */
+function notesAt({ left, right, sr }, times, long = 0.512) {
+  const step = Math.max(1, Math.round(long * sr / SIZE)), rate = sr / step, k = scaleOf(left) / 2 / step, from = Math.ceil(60 / rate * SIZE), to = Math.floor(1800 / rate * SIZE), note = Uint8Array.from({ length: to }, (_, i) => (i ? Math.round(69 + 12 * Math.log2(i * rate / SIZE / 440)) : 0)), re = new Float64Array(SIZE), im = new Float64Array(SIZE); let flat = 0;
   const list = times.map((t) => {
     const start = Math.round(t * sr); for (let i = 0; i < SIZE; i++) { let s = 0; const j = start + i * step; if (j >= 0 && j + step <= left.length) for (let q = 0; q < step; q++) s += left[j + q] + right[j + q]; re[i] = s * k * HANN[i]; im[i] = 0; } fft(re, im);
     const heard = new Float64Array(128), out = new Float64Array(12); let logs = 0, total = 0; for (let i = from; i < to; i++) { const e = re[i] ** 2 + im[i] ** 2 + 1e-9; re[i - 1] = Math.max(0, re[i - 1]); logs += Math.log(e); total += e; heard[note[i]] = Math.max(heard[note[i]], e); }
@@ -70,14 +75,13 @@ const alike = (a, b) => { let s = 0, x = 1e-12, y = 1e-12; for (let i = 0; i < a
 const MAJOR = [0.238, 0.006, 0.111, 0.006, 0.137, 0.094, 0.016, 0.214, 0.009, 0.08, 0.008, 0.081], MINOR = [0.22, 0.006, 0.104, 0.123, 0.019, 0.103, 0.012, 0.214, 0.062, 0.022, 0.061, 0.052];
 function keyOf(notes) { const all = new Float64Array(12); for (const v of notes) { const t = sum(v) || 1; for (let i = 0; i < 12; i++) all[i] += v[i] / t; } const mean = sum(all) / 12, best = { key: null, minor: null, score: -2 }; if (mean) for (let key = 0; key < 12; key++) for (const [minor, shape] of [[false, MAJOR], [true, MINOR]]) { const score = alike(Array.from({ length: 12 }, (_, i) => all[(i + key) % 12] - mean), shape.map((v) => v - 1 / 12)); if (score > best.score) Object.assign(best, { key, minor, score }); } return best; }
 
-/** Cuál de los cuatro tiempos es el uno: donde cambian los acordes y las partes, y enfrente de la caja. */
-function downbeat(c, notes, bpm, phase) {
-  const beat = 60 / bpm, beats = notes.length, vote = [0, 0, 0, 0], mean = (x, a, b) => { let s = 0; const p = Math.max(0, Math.round(a * RATE)), q = Math.min(c.count, Math.round(b * RATE)); for (let i = p; i < q; i++) s += x[i]; return s / Math.max(1, q - p); }, add = (values, weight) => { const total = sum(values) || 1; values.forEach((v, b) => { vote[b % 4] += weight * v / total; }); };
-  const level = ['low', 'mid', 'high'].map((band) => Array.from({ length: beats }, (_, b) => Math.log10(mean(c[band], phase + b * beat, phase + (b + 1) * beat) + 1e-5))), around = (x, a, b) => { let s = 0, n = 0; for (let i = Math.max(0, a); i < Math.min(beats, b); i++) { s += x[i]; n++; } return n ? s / n : null; };
-  add(notes.map((v, b) => (b ? 1 - alike(v, notes[b - 1]) : 0)), 1);
-  const turn = Array.from({ length: beats }, (_, b) => (b < 4 ? 0 : level.reduce((s, x) => s + Math.abs((around(x, b, b + 4) ?? 0) - (around(x, b - 4, b) ?? 0)) + Math.abs(x[b] - x[b - 1]), 0))); add(turn.map((v, b) => (v > 0.25 && v >= (turn[b - 1] ?? 0) && v >= (turn[b + 1] ?? 0) ? v * v : 0)), 1.2);
-  const hit = (x, b) => { let m = 0; const at = Math.round((phase + b * beat) * RATE); for (let i = at - 2; i <= at + 3; i++) m = Math.max(m, x[i] ?? 0); return m; }; add(Array.from({ length: beats }, (_, b) => (b > 0 && b < beats - 1 ? Math.max(0, hit(c.snap, b + 1) + hit(c.snap, b - 1) - 2 * hit(c.snap, b)) : 0)), 0.6); add(Array.from({ length: beats }, (_, b) => hit(c.kick, b)), 0.25);
-  let top = 0; for (let p = 1; p < 4; p++) if (vote[p] > vote[top] + 1e-9) top = p; return top;
+// Lo que suele sonar en cada corchea del compás: bombo en el uno, caja enfrente y acorde nuevo al empezar. Los números salen de medir ciento ochenta ritmos de catorce estilos.
+const BAR = { kick: [1.3, -1, -0.5, 0.1, 0.1, 0.4, -0.1, -0.2], mid: [0.6, -0.8, 0.1, -0.3, 0.5, 0, 0.5, -0.6], high: [-0.7, -0.8, 0.5, 0.2, 0.6, -0.4, 0.8, -0.1], chord: [1.3, 0.1, -0.8, -0.2, -0.4, 0, 0.1, 0] };
+/** Cuál de las ocho corcheas del compás es el uno. `at`: cuándo cae cada una; `notes`: lo que suena desde ahí durante `wide` corcheas. */
+function downbeat(c, notes, at, wide) {
+  const top = (x, t, a, b) => { let m = 0; const p = Math.round(t * RATE); for (let i = p + a; i <= p + b; i++) m = Math.max(m, x[i] ?? 0); return m; }, heard = { kick: at.map((t) => top(c.kick, t, -2, 4)), mid: at.map((t) => Math.sqrt(top(c.mid, t, -1, 8))), high: at.map((t) => Math.sqrt(top(c.high, t, -1, 8))), chord: notes.map((v, e) => (e >= wide ? 1 - alike(v, notes[e - wide]) : 0)) }, vote = new Float64Array(8);
+  for (const [name, usual] of Object.entries(BAR)) { const bar = Float64Array.from({ length: 8 }, (_, p) => { let s = 0, n = 0; for (let e = p; e < at.length; e += 8) { s += heard[name][e]; n++; } return n ? s / n : 0; }), mean = sum(bar) / 8 || 1; for (let one = 0; one < 8; one++) for (let p = 0; p < 8; p++) vote[one] += usual[p] * (bar[(one + p) % 8] / mean - 1); }
+  let best = 0; for (let p = 1; p < 8; p++) if (vote[p] > vote[best] + 1e-9) best = p; return best;
 }
 
 /** Las partes de la canción: dónde entra, dónde pega fuerte, dónde para y dónde empieza a irse. */
@@ -115,7 +119,8 @@ export function waveOf({ left, right, sr }, gain = 1) {
 export function analyze(song, { asked = null } = {}) {
   const seconds = song.left.length / song.sr, c = curves(song), flux = Float32Array.from(c.kick, (v, i) => v + c.snap[i]), { bpm, sure } = tempoOf(flux, asked), gain = gainFor(song);
   if (!bpm) return { bpm: null, from: 0, sure: 0, key: null, minor: null, gain, marks: [['Entrada', 0]] };
-  const beat = 60 / bpm, phase = phaseOf(c, bpm) % beat, beats = Math.max(1, Math.floor((seconds - phase) / beat)), { list, flat } = notesAt(song, Array.from({ length: beats }, (_, b) => phase + b * beat)), from = phase + downbeat(c, list, bpm, phase) * beat, { key, minor, score } = keyOf(list), tonal = flat < 0.2 && score > 0.4;
+  const half = 30 / bpm, phase = phaseOf(c, bpm) % half, wide = Math.max(1, Math.round(0.5 / half)), eighths = Array.from({ length: Math.max(1, Math.floor((seconds - phase) / half)) }, (_, e) => phase + e * half), one = downbeat(c, notesAt(song, eighths, wide * half).list, eighths, wide), from = phase + one * half;
+  const { list, flat } = notesAt(song, eighths.filter((_, e) => (e - one) % 2 === 0)), { key, minor, score } = keyOf(list), tonal = flat < 0.2 && score > 0.4;
   return { bpm, from, sure: Math.max(0, Math.min(1, sure)), key: tonal ? key : null, minor: tonal ? minor : null, gain, marks: partsOf(c, bpm, from, seconds) };
 }
 

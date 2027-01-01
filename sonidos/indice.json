@@ -631,6 +631,292 @@
    "group": "otros",
    "file": "sonidos/orquesta.flac",
    "seconds": 2.2
+  },
+  {
+   "id": "rewind",
+   "name": "Rewind!",
+   "icon": "last-track-button",
+   "color": "p",
+   "group": "hiphop",
+   "file": "sonidos/rewind.flac",
+   "seconds": 2.03,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "pullup",
+   "name": "Pull it up!",
+   "icon": "raising-hands",
+   "color": "r",
+   "group": "hiphop",
+   "file": "sonidos/pullup.flac",
+   "seconds": 2.03,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "easynow",
+   "name": "Easy now!",
+   "icon": "palm-tree",
+   "color": "l",
+   "group": "hiphop",
+   "file": "sonidos/easynow.flac",
+   "seconds": 2.04,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "sirenadub",
+   "name": "Sirena dub",
+   "icon": "megaphone",
+   "color": "n",
+   "group": "hiphop",
+   "file": "sonidos/sirenadub.mp3",
+   "seconds": 5.8
+  },
+  {
+   "id": "rayadolargo",
+   "name": "Scratch",
+   "icon": "optical-disk",
+   "color": "y",
+   "group": "hiphop",
+   "file": "sonidos/rayadolargo.flac",
+   "seconds": 1.47,
+   "credit": [
+    "Fluid R3, de Frank Wen",
+    "MIT",
+    "https://packages.ubuntu.com/source/noble/fluid-soundfont"
+   ]
+  },
+  {
+   "id": "fresco",
+   "name": "Fre-fresh!",
+   "icon": "snowflake",
+   "color": "z",
+   "group": "hiphop",
+   "file": "sonidos/fresco.flac",
+   "seconds": 1.68,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "miccheck",
+   "name": "Mic check",
+   "icon": "studio-microphone",
+   "color": "v",
+   "group": "hiphop",
+   "file": "sonidos/miccheck.flac",
+   "seconds": 1.49,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "yesyes",
+   "name": "Yes, yes!",
+   "icon": "check-mark",
+   "color": "y",
+   "group": "hiphop",
+   "file": "sonidos/yesyes.flac",
+   "seconds": 1.2,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "yeah",
+   "name": "Yeah!",
+   "icon": "high-voltage",
+   "color": "n",
+   "group": "hiphop",
+   "file": "sonidos/yeah.flac",
+   "seconds": 1.85,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "rockit",
+   "name": "Rock it",
+   "icon": "robot",
+   "color": "z",
+   "group": "hiphop",
+   "file": "sonidos/rockit.flac",
+   "seconds": 1.57,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "breakit",
+   "name": "Break it!",
+   "icon": "hammer",
+   "color": "r",
+   "group": "hiphop",
+   "file": "sonidos/breakit.flac",
+   "seconds": 1.34,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "funky",
+   "name": "Funky!",
+   "icon": "woman-dancing",
+   "color": "p",
+   "group": "hiphop",
+   "file": "sonidos/funky.flac",
+   "seconds": 1.94,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "dontstop",
+   "name": "Don't stop",
+   "icon": "repeat-button",
+   "color": "l",
+   "group": "hiphop",
+   "file": "sonidos/dontstop.flac",
+   "seconds": 1.45,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "ey",
+   "name": "¡Ey!",
+   "icon": "speaking-head",
+   "color": "v",
+   "group": "hiphop",
+   "file": "sonidos/ey.flac",
+   "seconds": 1.07,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "ho",
+   "name": "¡Jo!",
+   "icon": "busts-in-silhouette",
+   "color": "c",
+   "group": "hiphop",
+   "file": "sonidos/ho.flac",
+   "seconds": 1.05,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "letsride",
+   "name": "Let's ride",
+   "icon": "automobile",
+   "color": "n",
+   "group": "hiphop",
+   "file": "sonidos/letsride.flac",
+   "seconds": 2.25,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "icon": "crescent-moon",
+   "color": "v",
+   "group": "hiphop",
+   "file": "sonidos/midnight.flac",
+   "seconds": 2.71,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "ole",
+   "name": "¡Olé!",
+   "icon": "guitar",
+   "color": "r",
+   "group": "hiphop",
+   "file": "sonidos/ole.flac",
+   "seconds": 1.26,
+   "voice": true,
+   "credit": [
+    "voz sintética Kokoro",
+    "Apache 2.0",
+    "https://github.com/hexgrad/kokoro"
+   ]
+  },
+  {
+   "id": "motor",
+   "name": "Motor",
+   "icon": "motorcycle",
+   "color": "z",
+   "group": "hiphop",
+   "file": "sonidos/motor.flac",
+   "seconds": 2.43,
+   "credit": [
+    "Motor · lovretta",
+    "CC0",
+    "https://freesound.org/s/141240/"
+   ]
+  },
+  {
+   "id": "bombazo",
+   "name": "Bombazo",
+   "icon": "bomb",
+   "color": "y",
+   "group": "hiphop",
+   "file": "sonidos/bombazo.flac",
+   "seconds": 2.6
   }
  ]
 }

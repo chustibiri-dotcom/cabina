@@ -1,6 +1,6 @@
 # Cabina: qué es y cómo está hecha
 
-Una mesa de DJ para iPad y iPhone, pensada para alguien de diez años o más. Dos platos que se tocan con el dedo, una mezcla de verdad y doce canciones para empezar. Es una web que se instala en la pantalla de inicio y funciona sin conexión. No tiene servidor: las canciones propias, las sesiones y las claves se quedan en el dispositivo.
+Una mesa de DJ para iPad y iPhone, pensada para alguien de diez años o más. Dos platos que se tocan con el dedo, una mezcla de verdad y veintidós canciones para empezar. Es una web que se instala en la pantalla de inicio y funciona sin conexión. No tiene servidor: las canciones propias, las sesiones y las claves se quedan en el dispositivo.
 
 ## Para quién y para qué
 
@@ -13,7 +13,7 @@ Para aprender a pinchar de verdad sin aparatos: poner un disco, rayarlo, igualar
 - **Las dos ondas en pantalla**, una frente a la otra: si los golpes coinciden, la mezcla está cuadrada. Un medidor dice cuánto falta. «Cuadrar» lo hace solo.
 - **Puntos, bucles y efectos** en ocho botones por plato, como en una controladora. Los puntos y los bucles caen a ritmo.
 - **Sonidos** para soltar encima: bocina, sirena, impactos, gritos y la propia voz grabada.
-- **Maleta** con doce canciones de serie, las que se traigan de un archivo y las que se inventen con IA.
+- **Maleta** con veintidós canciones de serie (doce de ellas, un hip hop distinto cada una, con su propio filtro), las que se traigan de un archivo y las que se inventen con IA.
 - **Retos** que enseñan a mezclar paso a paso y se comprueban solos.
 - **Grabar** la sesión y compartirla como audio.
 - **Candado** para mayores: ajustes, clave de Venice, todo lo que cuesta dinero y borrar.
@@ -41,7 +41,7 @@ Para aprender a pinchar de verdad sin aparatos: poner un disco, rayarlo, igualar
 
 En ese hilo hay navegadores que no entienden `import`, así que `npm run preparar` junta esas piezas en `js/worklet.js`. Una prueba falla si se cambia una y no se vuelve a juntar.
 
-El **tempo de una canción** se busca una vez, al añadirla, y se guarda con una precisión de milésimas: una décima de error son dos golpes al cabo de una canción. `js/analyze.js` mide dónde entran el bombo y la caja, prueba tempos hasta que todos los golpes caen en la rejilla y decide cuál es el «uno» por el bombo y los cambios de acorde.
+El **tempo de una canción** se busca una vez, al añadirla, y se guarda con una precisión de milésimas: una décima de error son dos golpes al cabo de una canción. `js/analyze.js` mide dónde entran el bombo y la caja, prueba tempos hasta que todos los golpes caen en la rejilla y decide cuál es el «uno» comparando lo que suena en cada corchea (bombo, caja, platillos y cambio de acorde) con lo habitual en un compás. Ese «habitual» sale de ciento ochenta ritmos de prueba de catorce estilos, también con el bombo a contratiempo; aprendiendo con una mitad, acierta más del 90 % de la otra. Falla sobre todo en el reggae lento, que no tiene bombo en el uno, y en lo muy rápido, que puede oír a la mitad: para eso está corregirlo con el dedo.
 
 ## Piezas
 

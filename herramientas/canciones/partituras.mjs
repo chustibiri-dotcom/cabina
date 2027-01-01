@@ -1,15 +1,9 @@
-// Las doce canciones de serie. Cada una: tempo, tono, aire, pistas (partituras de 16 casillas por compás) y forma.
+// Las canciones de serie. Cada una: tempo, tono, aire, pistas (partituras de 16 casillas por compás) y forma.
 // Las partituras se leen como en Compás. En la forma: [parte, compases, «pistas», { lo que pasa }].
-const D = 'bateria', P = 'percusion', B = 'bajo', A = 'acordes', M = 'melodia', V = 'voz';
-const drums = (kit, parts, gain = 0, more = {}) => ({ row: D, kind: 'drums', kit, parts, gain, ...more });
-const perc = (parts, gain = 0, more = {}) => ({ row: P, kind: 'drums', kit: 'percu', parts, gain, ...more });
-const bass = (sound, line, gain = 0, more = {}) => ({ row: B, kind: 'bass', sound, line, gain, ...more });
-const chords = (sound, line, gain = 0, more = {}) => ({ row: A, kind: 'chords', sound, line, gain, color: 0, voices: 4, center: 62, ...more });
-const tune = (sound, line, gain = 0, more = {}) => ({ row: M, kind: 'melody', sound, line, gain, center: 72, ...more });
-const ECHO = { steps: 3, feedback: 0.42, mix: 0.32 };
-const negras = 'X...X...X...X...';
+import { V, ECHO, negras, bass, chords, drums, perc, tune } from './piezas.mjs';
+import { HIPHOP } from './hiphop.mjs';
 
-export const SONGS = [
+const CASA = [
   { id: 'neon', name: 'Neón', style: 'House', bpm: 126, key: 9, mood: 'melancolico', swing: 0, bombea: 0.66,
     tracks: {
       bombo: drums('club', { bombo: negras }, 1), palmas: drums('club', { palmas: '....X.......X...', caja: '....o.......o...' }, -2.5, { fx: { low: 220, room: 0.15 } }),
@@ -156,7 +150,7 @@ export const SONGS = [
       ['Final', 8, 'dembow guira bongo grave@0-4', { golpe: 0.5 }],
     ], voices: [['arriba', 1, 6, 8, { gain: 0.9, echo: 0.5 }], ['bailar', 4, 7, 0, { gain: 0.9, echo: 0.5 }]] },
 
-  { id: 'tiza', name: 'Tiza', style: 'Hip hop', bpm: 90, key: 4, mood: 'oscuro', swing: 0.16, kit: 'calle', fuerza: -11.5, graves: 1,
+  { id: 'tiza', name: 'Tiza', style: 'Hip hop clásico', family: 'hiphop', bpm: 90, key: 4, mood: 'oscuro', swing: 0.16, kit: 'calle', fuerza: -11.5, graves: 1,
     tracks: {
       clasica: { use: 'hiphop-bateria-1', gain: 1 }, seca: { use: 'hiphop-bateria-2', gain: 1 }, pandereta: 'hiphop-percusion-1', rayado: { use: 'hiphop-percusion-2', gain: 3 }, vinilo: { use: 'hiphop-percusion-4', dry: true }, contrabajo: bass('contrabajo', '1---..1-5-..7-.. 1---..1-5-..3-a-', 2.5), grave: bass('sub', '1--1..1-..5-..1- 1--1..1-........', 0),
       piano: chords('rhodes', 'X-..x-..X-x-..x- X-..x-..x---x-.. X-..x-..X-x-..x- x-x-..x-X-------', 5, { color: 2, voices: 4, center: 64, gate: 0.85, fx: { crush: { rate: 24000, bits: 12 }, low: 160, high: 5200, wobble: 6, room: 0.25 } }), trozos: { row: V, kind: 'melody', sound: 'coroa', center: 72, gate: 0.7, line: '5-5...7-5-..4-3- ....3-4-5------- 5-5...7-8-..7-5- 4-3-..4-5-------', gain: 1.5, fx: { crush: { rate: 24000, bits: 12 }, low: 250, echo: ECHO, room: 0.3 } }, cuerdas: { use: 'hiphop-acordes-2', gain: 4 }, muestra: { use: 'hiphop-acordes-3', gain: 4 }, trompeta: tune('sordina', '....3-4-5------- ........4-3-1--- ....0-1-3------- 4---3-1-0-------', 4.5, { center: 68, fx: { room: 0.45, echo: ECHO } }), flauta: { use: 'hiphop-melodia-1', gain: 4 }, agudo: { use: 'hiphop-melodia-4', gain: 3 }, coro: { use: 'hiphop-voz-1', gain: -1 }, uh: { use: 'hiphop-voz-2', gain: 0 },
@@ -187,7 +181,7 @@ export const SONGS = [
       ['Final', 8, 'gorda pandereta congas bajo@0-4', { golpe: 0.4 }],
     ], voices: [['ohyeah', 1, 6, 8, { gain: 0.8, echo: 0.3 }], ['cuenta', 4, 7, 0, { gain: 0.9, echo: 0.2 }]] },
 
-  { id: 'trueno', name: 'Trueno', style: 'Trap', bpm: 140, key: 4, mood: 'trampa', swing: 0, kit: 'trap', sala: 0.2, fuerza: -11,
+  { id: 'trueno', name: 'Trueno', style: 'Trap', family: 'hiphop', bpm: 140, key: 4, mood: 'trampa', swing: 0, kit: 'trap', sala: 0.2, fuerza: -11,
     tracks: {
       bateria: drums('trap', { bombo: 'X.........x..... X.....x...x..... X.........x..... X..x..x.....x...', palmas: '........X.......', caja: '........x.......', charles: 'x.x.x.x.x.x.r.x. x.x.r.x.x.x.x.R.' }, 1.5), llena: drums('trap', { bombo: 'X.....x...x..... X..x......x...x. X.....x...x..... X..x..x..x..x.x.', palmas: '........X.......', caja: '........X.....o.', charles: 'x.x.x.r.x.x.xRx. x.x.x.x.r.x.R.xR', abierto: '................ ..............x.' }, 1.5), solo: drums('trap', { charles: 'x.x.x.x.x.x.r.x. x.x.r.x.x.x.x.R.', palmas: '........x.......' }, -7),
       bajo808: bass('bajo808', '1---------1----- 1-----1---5----- 1---------1----- 1--1--1---7-5---', 3), campanas: tune('campana', '5...4...3.4.1... 5...4...3...0... 5...4...3.4.5... 7...5...4.3.1...', 5, { center: 79, fx: { echo: ECHO, room: 0.4 } }), piano: chords('piano', '1..2..3.1..2..3. 1..2..3.4..3..2.', 4, { pedal: true, center: 60, fx: { low: 120, room: 0.4 } }), cuerdas: chords('cuerdas', 'x.x.x.x.x.x.x.x.', 5, { center: 67, gate: 0.6, voices: 3, fx: { room: 0.35 } }), coro: { row: V, kind: 'chords', sound: 'coroa', color: 0, voices: 4, center: 60, line: 'x---------------', gain: 0, fx: { room: 0.5 } },
@@ -222,3 +216,7 @@ export const SONGS = [
       ['Final', 16, 'dos rodar rota@0-8 reese@0-8', { golpe: 0.5 }],
     ], voices: [['dropit', 2, 6, 8, { gain: 1, echo: 0.3 }], ['onemoretime', 5, 6, 0, { gain: 1, echo: 0.3 }]] },
 ];
+
+/** El orden de la maleta: lo que se parece, junto. */
+const ORDER = 'neon satelite palmeras vertigo arcade espejos terraza costa tiza mango gato girasol bulevar abanico lluvia casete trueno hielo ajedrez derrape zapatillas cohete'.split(' ');
+export const SONGS = ORDER.map((id) => [...CASA, ...HIPHOP].find((s) => s.id === id));

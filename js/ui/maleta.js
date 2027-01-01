@@ -17,7 +17,7 @@ export function openCrate(app, { deck, tab = 'discos' } = {}) {
   const { crate, desk, takes } = app; let held = false, late = false, into = deck ?? [0, 1].find((d) => !desk.decks[d].song) ?? [0, 1].find((d) => !desk.playing(d)) ?? 0, show = tab;
   const sheet = openSheet({ title: 'Maleta', tall: true, onclose: () => { unhear(); app.preview.stop(); } }); sheet.dialog.classList.add('wide-card');
   const records = h('div', { class: 'records' }), empty = h('p', { class: 'empty-note' }), arriving = h('div', { class: 'list' }), sessions = h('div', { class: 'list' });
-  const which = pick([['todas', 'Todas'], ['mias', 'Mías'], ['combinan', 'Combinan']], last, (id) => { last = id; draw(); }, { 'aria-label': 'Qué discos se ven' }), where = pick([['0', 'Naranja'], ['1', 'Azul']], String(into), (id) => { into = Number(id); draw(); }, { class: 'sides', 'aria-label': 'En qué plato se pone' });
+  const which = pick([['todas', 'Todas'], ['hiphop', 'Hip hop'], ['mias', 'Mías'], ['combinan', 'Combinan']], last, (id) => { last = id; draw(); }, { 'aria-label': 'Qué discos se ven' }), where = pick([['0', 'Naranja'], ['1', 'Azul']], String(into), (id) => { into = Number(id); draw(); }, { class: 'sides', 'aria-label': 'En qué plato se pone' });
   const tabs = pick([['discos', 'Discos'], ['sesiones', 'Mis sesiones']], show, (id) => { show = id; draw(); }, { 'aria-label': 'Qué se ve' });
 
   const put = (d, id) => app.put(d, id, { started: () => { if (sheet.dialog.open) sheet.close(); app.wake(); } });
@@ -64,7 +64,7 @@ async function add(app, files) {
     try {
       job.step = 'Leyendo'; app.crateChanged('avance'); const bytes = await job.file.arrayBuffer(); let tags = {}; try { tags = readTags(bytes); } catch { /* sin etiquetas también vale */ }
       const song = await app.crate.add({ bytes, mime: job.file.type || 'audio/mpeg', file: job.file.name, tags }, (step) => { job.step = step; app.crateChanged('avance'); });
-      last = last === 'combinan' ? 'todas' : last; app.saved(); app.say(song.bpm ? `«${song.name}» está en la maleta, a ${Math.round(song.bpm)} de tempo.` : `«${song.name}» está en la maleta. No le he encontrado el ritmo: puedes marcarlo tú en los tres puntos.`);
+      last = last === 'mias' ? last : 'todas'; app.saved(); app.say(song.bpm ? `«${song.name}» está en la maleta, a ${Math.round(song.bpm)} de tempo.` : `«${song.name}» está en la maleta. No le he encontrado el ritmo: puedes marcarlo tú en los tres puntos.`);
     } catch (error) { app.say(`${job.file.name}: ${error.message}`, { ms: 7000 }); } finally { busy = busy.filter((b) => b !== job); app.crateChanged(); }
   }
 }

@@ -22,22 +22,22 @@ test('la política de seguridad solo deja conectar con Venice', async () => {
 test('ninguna clave ni dato personal en lo que se publica', async () => { for (const f of await ours()) assert.ok(!/VENICE_API_KEY|Bearer [A-Za-z0-9_-]{20,}|[\w.]+@(gmail|hotmail|outlook)\./.test(await read(f)), f); });
 
 test('cada canción y cada sonido del índice existe, y no sobra ninguno', async () => {
-  const there = (await Promise.all(['sonidos', 'canciones'].map(async (folder) => (await readdir(new URL(`${folder}/`, root))).filter((f) => f !== 'indice.json').map((f) => `${folder}/${f}`)))).flat();
+  const there = (await Promise.all(['sonidos', 'canciones'].map(async (folder) => (await readdir(new URL(`${folder}/`, root))).filter((f) => f !== 'indice.json' && !f.startsWith('LICENSE')).map((f) => `${folder}/${f}`)))).flat();
   assert.deepEqual([...sounds, ...songs].map((s) => s.file).sort(), there.sort()); for (const s of songs) assert.equal((await stat(new URL(s.file, root))).size, s.bytes, s.id);
 });
 
 test('GitHub Pages sirve los archivos tal cual, sin pasarlos por su generador de páginas', async () => { assert.equal((await stat(new URL('.nojekyll', root))).size, 0); });
 
-test('cabe en GitHub Pages con holgura', async () => { let all = 0; for (const f of [...sounds, ...songs]) all += (await stat(new URL(f.file, root))).size; assert.ok(all < 60e6, `${(all / 1e6).toFixed(0)} MB`); });
+test('cabe en GitHub Pages con holgura', async () => { let all = 0; for (const f of [...sounds, ...songs]) all += (await stat(new URL(f.file, root))).size; assert.ok(all < 85e6, `${(all / 1e6).toFixed(0)} MB`); const said = Number(/Son unos (\d+) MB/.exec(await read('js/ui/ajustes.js'))[1]); assert.ok(Math.abs(said - all / 1e6) < 6, `dice ${said} MB y son ${(all / 1e6).toFixed(0)}`); });
 
 test('los créditos nombran a todos los que lo piden', async () => {
   const credits = await read('js/ui/ajustes.js'), readme = await read('README.md');
-  for (const text of [credits, readme]) for (const needed of ['jRhodes3d', 'Jeffrey Learman', 'Karoryfer', 'Versilian Community Sample Library', 'VSCO 2', 'Virtuosity Drums', 'Big Rusty Drums', 'Sonic Pi', 'Kokoro', 'Fluent Emoji', 'Sofia Sans', 'lamejs']) assert.ok(text.includes(needed), needed);
+  for (const text of [credits, readme]) for (const needed of ['jRhodes3d', 'Jeffrey Learman', 'Karoryfer', 'Versilian Community Sample Library', 'VSCO 2', 'Virtuosity Drums', 'Big Rusty Drums', 'Sonic Pi', 'Fluid R3', 'Frank Wen', 'Kokoro', 'Fluent Emoji', 'Sofia Sans', 'lamejs']) assert.ok(text.includes(needed), needed);
   const asked = sounds.filter((s) => /BY/.test(s.credit?.[1])); assert.ok(asked.length >= 2); for (const { id, credit: [who, , page] } of asked) assert.ok(who && /^https:/.test(page), id); assert.ok(readme.includes('"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0'));
-  for (const f of ['iconos/LICENSE-fluentui-emoji.txt', 'vendor/LICENSE-lamejs.txt', 'fuentes/OFL.txt']) { assert.ok((await stat(new URL(f, root))).size > 500, f); assert.ok(readme.includes(f), f); }
+  for (const f of ['iconos/LICENSE-fluentui-emoji.txt', 'vendor/LICENSE-lamejs.txt', 'fuentes/OFL.txt', 'canciones/LICENSE-fluid-r3.txt']) { assert.ok((await stat(new URL(f, root))).size > 500, f); assert.ok(readme.includes(f), f); }
 });
 
 test('las instrucciones dicen lo que hay', async () => {
-  const readme = await read('README.md'); assert.match(readme, /doce canciones/i); assert.equal(songs.length, 12); assert.match(readme, new RegExp(`\\b${['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][CHALLENGES.length]} retos`, 'i'));
+  const readme = await read('README.md'); assert.match(readme, /veintidós canciones/i); assert.equal(songs.length, 22); for (const s of songs.filter((x) => x.family === 'hiphop')) assert.ok(readme.includes(s.name), `${s.name} no sale en las instrucciones`); assert.match(readme, new RegExp(`\\b${['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][CHALLENGES.length]} retos`, 'i'));
   for (const [, page] of readme.matchAll(/\]\(((?!https?:)[^)#]+)\)/g)) await stat(new URL(page, root));
 });

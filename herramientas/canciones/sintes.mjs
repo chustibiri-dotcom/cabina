@@ -39,6 +39,12 @@ export const MORE = {
   bajopulso: { release: 0.03, make(f, n, { sr, level, hold }) {
     const x = new Float32Array(n); square(x, f, 0.4, sr, 0.5); moving(x, sr, (t) => 300 + f * 3 + 2400 * level * Math.exp(-t / 0.07), { q: 1 }); for (let i = 0; i < n; i++) x[i] = x[i] * 0.8 + 0.45 * Math.sin(TAU * f * i / sr); shape([x], sr, { attack: 0.002, decay: 0.3, sustain: 0.55, release: 0.03, hold, gain: level }); return [x, x];
   } },
+  /** El cencerro del phonk: dos ondas que no encajan, oídas por dos rendijas que resuenan, con el golpe del palo y la cinta a punto de romperse. */
+  cencerrazo: { release: 0.05, make(f, n, { sr, level, rnd }) {
+    const x = new Float32Array(n), out = new Float32Array(n); square(x, f, 0.5, sr, 0.5); square(x, f * 1.4815, 0.5, sr, 0.5); const low = Float32Array.from(x), high = Float32Array.from(x); moving(low, sr, () => f * 2.96, { kind: 'band', q: 3.2 }); moving(high, sr, () => Math.min(9000, f * 7.4), { kind: 'band', q: 1.6 });
+    for (let i = 0; i < n; i++) { const t = i / sr, ring = 0.5 * Math.exp(-t / 0.018) + 0.5 * Math.exp(-t / 0.15); out[i] = level * (0.72 * Math.tanh((5 * low[i] + 3.4 * high[i] + 0.25 * x[i]) * ring * 1.6) + 0.3 * (rnd() - 0.5) * Math.exp(-t / 0.003)) * Math.min(1, i / 10, (n - 1 - i) / 200); }
+    return [out, out];
+  } },
   /** Cuerda pinchada, brillante y corta, para melodías que se pegan. */
   punta: { release: 0.16, make(f, n, { sr, level, rnd, hold }) {
     const out = [new Float32Array(n), new Float32Array(n)]; for (const [c, x] of out.entries()) { for (const cents of [-9, 6]) saw(x, f * 2 ** ((cents + c * 4) / 1200), 0.27, sr, rnd()); square(x, f, 0.1, sr, 0.4); moving(x, sr, (t) => 500 + f + 9000 * level * level * Math.exp(-t / 0.075), { q: 1.3 }); }

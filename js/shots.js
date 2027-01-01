@@ -3,7 +3,7 @@ import { ICONS } from './icons.js';
 import { findBounds, loudness, normalGain, sliceChannels } from './pcm.js';
 
 export const PADS = 16, BANK = 8, COLORS = ['r', 'n', 'y', 'v', 'z', 'l', 'p', 'c'];
-export const GROUPS = [['mios', 'Míos'], ['dj', 'De DJ'], ['voces', 'Voces'], ['gente', 'Gente'], ['vinilo', 'Vinilo'], ['otros', 'Otros']];
+export const GROUPS = [['mios', 'Míos'], ['dj', 'De DJ'], ['hiphop', 'Hip hop'], ['voces', 'Voces'], ['gente', 'Gente'], ['vinilo', 'Vinilo'], ['otros', 'Otros']];
 const FIRST = ['bocina', 'sirena', 'laser', 'vamos', 'impacto', 'subida', 'rebobinar', null, 'aplauso', 'publico', 'redoble', 'silbato', 'handsup', 'dropit', 'rayado', 'explosion'];
 const known = new Set(ICONS.map((i) => i.id)), words = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null), num = (v, min, max, fallback) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback), LONGEST = 60;
 
@@ -26,7 +26,7 @@ export function createShots({ store, state, catalog, open, download, makeBuffer,
       })(); ready.set(id, opening); opening.catch(() => ready.delete(id));
     } return ready.get(id);
   }
-  const launch = async (key, s) => { const { buffer } = await get(s.id); return play(key, buffer, { gain: s.gain ?? 1, over: s.group === 'voces' }); };
+  const launch = async (key, s) => { const { buffer } = await get(s.id); return play(key, buffer, { gain: s.gain ?? 1, over: s.voice ?? s.group === 'voces' }); };
   function set(i, id) { const before = slots(), next = [...before]; next[i] = id; state.set('pads', next); if (id) get(id).catch(() => {}); return () => state.set('pads', before); }
 
   return {

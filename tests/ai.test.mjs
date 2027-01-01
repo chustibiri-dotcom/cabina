@@ -47,6 +47,7 @@ test('a cada modelo se le pide solo lo que admite, y lo mismo al preguntar el pr
 test('sin ayuda para redactar, la canción se pide igual con el tempo de su estilo; sin clave o sin saldo, no', async () => {
   const { ai, orders } = fake(null, { fail: 'busy' }), { song } = await ai.order({ kind: 'cancion', text: 'reguetón de verano' }); assert.match(orders[0].prompt, /reggaeton/i); assert.equal(song.asked, 95); assert.equal(song.name, 'Reguetón de verano');
   for (const kind of ['key', 'balance']) { const bad = fake(null, { fail: kind }); await assert.rejects(bad.ai.order({ kind: 'cancion', text: 'house' }), { kind }); assert.equal(bad.orders.length, 0); } assert.deepEqual(['drum and bass', 'Tecno duro', 'hip hop', 'house', 'no sé'].map(tempoOf), [174, 132, 92, 124, 124]);
+  assert.deepEqual(['hip hop reggae', 'hip hop de la vieja escuela', 'breakdance', 'phonk', 'G-funk de la costa oeste', 'hip hop lo-fi', 'drill', 'rap flamenco', 'reggae'].map(tempoOf), [92, 112, 112, 130, 95, 82, 142, 92, 76], 'cada hip hop, a su paso');
   const odd = fake({ ...idea, bpm: 900 }); assert.equal((await odd.ai.order({ kind: 'cancion', text: 'trap' })).song.asked, 140, 'un tempo imposible no vale');
 });
 
@@ -66,4 +67,4 @@ test('si la lista llega a medias se pide otra vez; si no llega, el de siempre, s
   const none = fake(idea, { models: async () => { throw new Error('x'); } }); await none.ai.order({ kind: 'cancion', text: 'house' }); assert.equal(none.orders[0].model, 'ace-step-15'); await assert.rejects(none.ai.order({ kind: 'cancion', text: 'house', model: 'lyria-3-pro' }));
 });
 
-test('hay ideas para cada cosa, en su idioma', () => { for (const kind of ['cancion', 'sonido']) assert.ok(ideasFor(kind).length >= 6); assert.ok(ideasFor('frase', 'en').every(isEnglish)); assert.ok(ideasFor('frase', 'es').length >= 6); });
+test('hay ideas para cada cosa, en su idioma', () => { for (const kind of ['cancion', 'sonido']) assert.ok(ideasFor(kind).length >= 6); assert.ok(ideasFor('cancion').filter((x) => /hip hop|trap|drill|phonk/i.test(x)).length >= 5, 'hip hop de varios tipos'); assert.ok(ideasFor('frase', 'en').every(isEnglish)); assert.ok(ideasFor('frase', 'es').length >= 6); });

@@ -28,6 +28,22 @@ test('encuentra el tempo exacto, el golpe y el uno de una canción', () => {
   }
 });
 
+/** Una canción con el ritmo que se le escriba, a dieciséis casillas por compás, con un acorde nuevo en cada uno, un golpe de remate y `tail` segundos de silencio. */
+function played({ bpm, from = 0.3, bars = 24, kick, snare, hats = 'x.x.x.x.x.x.x.x.', tail = 0.5, sr = 24000 }) {
+  const step = 15 / bpm, n = Math.ceil((from + bars * 16 * step + tail) * sr), x = new Float32Array(n), put = (at, seconds, fn) => { const s = Math.round(at * sr); for (let i = 0; i < seconds * sr && s + i < n; i++) x[s + i] += fn(i / sr); }, roots = [0, 8, 3, 10], on = (line, i) => line[i % line.length] === 'x' || line[i % line.length] === 'X';
+  for (let i = 0; i < bars * 16; i++) { const at = from + i * step, bar = Math.floor(i / 16), root = 110 * 2 ** (roots[bar % 4] / 12);
+    if (on(kick, i)) { put(at, 0.22, (t) => 0.7 * Math.sin(2 * Math.PI * (50 * t + 5 * (1 - Math.exp(-t / 0.02)))) * Math.exp(-t / 0.07)); put(at, step * 2, (t) => 0.2 * Math.sin(2 * Math.PI * root / 2 * t) * Math.min(1, t * 200) * Math.min(1, (step * 2 - t) * 60)); }
+    if (on(snare, i)) put(at, 0.18, (t) => (0.5 * noise() + 0.4 * Math.sin(2 * Math.PI * 190 * t)) * Math.exp(-t / 0.06)); if (on(hats, i)) put(at, 0.05, (t) => 0.13 * noise() * Math.exp(-t / 0.012));
+    if (i % 16 === 0) for (const up of [0, bar % 4 ? 4 : 3, 7]) put(at, step * 16, (t) => 0.05 * Math.sin(2 * Math.PI * root * 2 * 2 ** (up / 12) * t) * Math.min(1, t * 200) * Math.min(1, (step * 16 - t) * 60)); }
+  const end = from + bars * 16 * step; for (const up of [0, 3, 7, 12]) put(end, step * 4, (t) => 0.16 * Math.sin(2 * Math.PI * 110 * 2 ** (up / 12) * t) * Math.min(1, t * 200) * Math.min(1, (step * 4 - t) * 60)); put(end, 0.2, (t) => 0.4 * noise() * Math.exp(-t / 0.06));
+  return { left: x, right: x, sr };
+}
+const RHYTHMS = [
+  ['hip hop clásico, con casi todos los bombos a contratiempo', { bpm: 88, kick: 'X.....X...X...X.', snare: '....X.......X...' }], ['hip hop con el bombo adelantado', { bpm: 96, kick: 'X..X..X...X.....', snare: '....X.......X...' }], ['reguetón', { bpm: 92, kick: 'X...X...X...X...', snare: '...X..X....X..X.', hats: '................' }],
+  ['trap', { bpm: 144, kick: 'X.....X...X.....', snare: '........X.......' }], ['house', { bpm: 124, kick: 'X...X...X...X...', snare: '....X.......X...', hats: '..X...X...X...X.' }]];
+for (const [name, beat] of RHYTHMS) test(`encuentra el uno en cualquier ritmo: ${name}`, () => { const got = analyze(played(beat)), times = [1, 0.5, 2].find((k) => Math.abs(got.bpm / beat.bpm - k) < 0.002); assert.ok(times, `tempo ${got.bpm} en vez de ${beat.bpm}`); assert.ok(barsOff(got.from, 0.3, beat.bpm) < 0.015, `el uno: ${got.from} en vez de 0.3`); });
+test('el golpe de remate y el silencio del final no cambian de sitio el uno', () => { for (const tail of [1, 3, 9]) for (const bars of [16, 24]) { const got = analyze(played({ bpm: 120, bars, kick: 'X...X...X...X...', snare: '....X.......X...', tail })); assert.ok(barsOff(got.from, 0.3, 120) < 0.015, `${bars} compases y ${tail} s de silencio: ${got.from}`); } });
+
 test('marca dónde cambia la canción: entrada, fuerte, pausa y final', () => {
   const bpm = 127.3, from = 0.437, got = analyze(song({ bpm, from })), bar = 240 / bpm, bars = got.marks.map(([, s]) => (s - from) / bar);
   for (const b of bars) near(b, Math.round(b), 0.02, 'cae en un compás'); assert.ok(got.marks.length >= 4 && got.marks.length <= 6, `${got.marks.length} marcas`); assert.deepEqual([...bars].sort((a, b) => a - b), bars);

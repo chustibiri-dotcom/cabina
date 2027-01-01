@@ -352,7 +352,8 @@
   {
    "id": "tiza",
    "name": "Tiza",
-   "style": "Hip hop",
+   "style": "Hip hop clásico",
+   "family": "hiphop",
    "bpm": 90,
    "from": 0.1,
    "key": 4,
@@ -391,6 +392,494 @@
    ],
    "file": "canciones/tiza.mp3",
    "bytes": 3464143
+  },
+  {
+   "id": "mango",
+   "name": "Mango",
+   "style": "Hip hop reggae",
+   "family": "hiphop",
+   "bpm": 92.00029,
+   "from": 0.1,
+   "key": 9,
+   "minor": true,
+   "seconds": 190.925,
+   "hit": 0.1024,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Bajo",
+     20.9695
+    ],
+    [
+     "Estrofa",
+     41.839
+    ],
+    [
+     "Estribillo 1",
+     83.578
+    ],
+    [
+     "Dub",
+     104.4475
+    ],
+    [
+     "Estribillo 2",
+     125.317
+    ],
+    [
+     "Final",
+     167.056
+    ]
+   ],
+   "file": "canciones/mango.mp3",
+   "bytes": 3055952
+  },
+  {
+   "id": "gato",
+   "name": "Gato",
+   "style": "Hip hop jazz",
+   "family": "hiphop",
+   "bpm": 90,
+   "from": 0.1,
+   "key": 9,
+   "minor": true,
+   "seconds": 195.1,
+   "hit": 0.10194,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Piano",
+     21.4333
+    ],
+    [
+     "Estribillo 1",
+     42.7667
+    ],
+    [
+     "Estrofa",
+     64.1
+    ],
+    [
+     "Pausa",
+     106.7667
+    ],
+    [
+     "Estribillo 2",
+     128.1
+    ],
+    [
+     "Final",
+     170.7667
+    ]
+   ],
+   "file": "canciones/gato.mp3",
+   "bytes": 3122767
+  },
+  {
+   "id": "girasol",
+   "name": "Girasol",
+   "style": "Hip hop soul",
+   "family": "hiphop",
+   "bpm": 88.00006,
+   "from": 0.1,
+   "key": 7,
+   "minor": false,
+   "seconds": 199.464,
+   "hit": 0.10287,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Muestra",
+     21.9182
+    ],
+    [
+     "Estrofa",
+     43.7363
+    ],
+    [
+     "Estribillo 1",
+     87.3727
+    ],
+    [
+     "Pausa",
+     109.1908
+    ],
+    [
+     "Estribillo 2",
+     131.009
+    ],
+    [
+     "Final",
+     174.6453
+    ]
+   ],
+   "file": "canciones/girasol.mp3",
+   "bytes": 3192274
+  },
+  {
+   "id": "bulevar",
+   "name": "Bulevar",
+   "style": "Hip hop Costa Oeste",
+   "family": "hiphop",
+   "bpm": 96,
+   "from": 0.1,
+   "key": 2,
+   "minor": true,
+   "seconds": 183.1,
+   "hit": 0.10225,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Bajo",
+     20.1
+    ],
+    [
+     "Estrofa",
+     40.1
+    ],
+    [
+     "Estribillo 1",
+     80.1
+    ],
+    [
+     "Pausa",
+     100.1
+    ],
+    [
+     "Estribillo 2",
+     120.1
+    ],
+    [
+     "Final",
+     160.1
+    ]
+   ],
+   "file": "canciones/bulevar.mp3",
+   "bytes": 2930770
+  },
+  {
+   "id": "abanico",
+   "name": "Abanico",
+   "style": "Hip hop flamenco",
+   "family": "hiphop",
+   "bpm": 100,
+   "from": 0.1,
+   "key": 9,
+   "minor": true,
+   "seconds": 175.9,
+   "hit": 0.10394,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Guitarra",
+     19.3
+    ],
+    [
+     "Estrofa",
+     38.5
+    ],
+    [
+     "Estribillo 1",
+     76.9
+    ],
+    [
+     "Tablao",
+     96.1
+    ],
+    [
+     "Estribillo 2",
+     115.3
+    ],
+    [
+     "Final",
+     153.7
+    ]
+   ],
+   "file": "canciones/abanico.mp3",
+   "bytes": 2815570
+  },
+  {
+   "id": "lluvia",
+   "name": "Lluvia",
+   "style": "Hip hop lo-fi",
+   "family": "hiphop",
+   "bpm": 86.00031,
+   "from": 0.1,
+   "key": 2,
+   "minor": false,
+   "seconds": 204.03,
+   "hit": 0.10121,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Ventana",
+     22.4255
+    ],
+    [
+     "Estrofa",
+     44.751
+    ],
+    [
+     "Estribillo 1",
+     89.402
+    ],
+    [
+     "Pausa",
+     111.7275
+    ],
+    [
+     "Estribillo 2",
+     134.053
+    ],
+    [
+     "Final",
+     178.704
+    ]
+   ],
+   "file": "canciones/lluvia.mp3",
+   "bytes": 3265617
+  },
+  {
+   "id": "casete",
+   "name": "Casete",
+   "style": "Hip hop vieja escuela",
+   "family": "hiphop",
+   "bpm": 112.00016,
+   "from": 0.1,
+   "key": 8,
+   "minor": true,
+   "seconds": 191.671,
+   "hit": 0.10175,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Robots",
+     17.2428
+    ],
+    [
+     "Estrofa",
+     34.3857
+    ],
+    [
+     "Estribillo 1",
+     68.6713
+    ],
+    [
+     "Baile",
+     102.957
+    ],
+    [
+     "Estribillo 2",
+     120.0998
+    ],
+    [
+     "Final",
+     154.3855
+    ]
+   ],
+   "file": "canciones/casete.mp3",
+   "bytes": 3067857
+  },
+  {
+   "id": "trueno",
+   "name": "Trueno",
+   "style": "Trap",
+   "family": "hiphop",
+   "bpm": 139.99951,
+   "from": 0.1,
+   "key": 4,
+   "minor": true,
+   "seconds": 181.386,
+   "hit": 0.10054,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Piano",
+     13.8143
+    ],
+    [
+     "Estrofa",
+     27.5287
+    ],
+    [
+     "Subida",
+     54.9573
+    ],
+    [
+     "Drop 1",
+     68.6717
+    ],
+    [
+     "Pausa",
+     96.1003
+    ],
+    [
+     "Drop 2",
+     123.529
+    ],
+    [
+     "Final",
+     150.9577
+    ]
+   ],
+   "file": "canciones/trueno.mp3",
+   "bytes": 2903121
+  },
+  {
+   "id": "hielo",
+   "name": "Hielo",
+   "style": "Trap melódico",
+   "family": "hiphop",
+   "bpm": 144,
+   "from": 0.1,
+   "key": 4,
+   "minor": true,
+   "seconds": 163.1,
+   "hit": 0.1014,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Arpa",
+     26.7667
+    ],
+    [
+     "Estrofa",
+     40.1
+    ],
+    [
+     "Estribillo 1",
+     66.7667
+    ],
+    [
+     "Pausa",
+     93.4333
+    ],
+    [
+     "Estribillo 2",
+     106.7667
+    ],
+    [
+     "Final",
+     133.4333
+    ]
+   ],
+   "file": "canciones/hielo.mp3",
+   "bytes": 2610512
+  },
+  {
+   "id": "ajedrez",
+   "name": "Ajedrez",
+   "style": "Drill",
+   "family": "hiphop",
+   "bpm": 141.99958,
+   "from": 0.1,
+   "key": 11,
+   "minor": true,
+   "seconds": 165.354,
+   "hit": 0.10156,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Piano",
+     27.1423
+    ],
+    [
+     "Estrofa",
+     40.6635
+    ],
+    [
+     "Estribillo 1",
+     67.7058
+    ],
+    [
+     "Pausa",
+     94.7482
+    ],
+    [
+     "Estribillo 2",
+     108.2693
+    ],
+    [
+     "Final",
+     135.3117
+    ]
+   ],
+   "file": "canciones/ajedrez.mp3",
+   "bytes": 2646610
+  },
+  {
+   "id": "derrape",
+   "name": "Derrape",
+   "style": "Phonk",
+   "family": "hiphop",
+   "bpm": 130.00056,
+   "from": 0.1,
+   "key": 2,
+   "minor": true,
+   "seconds": 180.33,
+   "hit": 0.10058,
+   "marks": [
+    [
+     "Entrada",
+     0.1
+    ],
+    [
+     "Niebla",
+     29.6383
+    ],
+    [
+     "Estrofa",
+     44.4075
+    ],
+    [
+     "Drop 1",
+     73.9458
+    ],
+    [
+     "Pausa",
+     103.4842
+    ],
+    [
+     "Drop 2",
+     118.2533
+    ],
+    [
+     "Final",
+     147.7917
+    ]
+   ],
+   "file": "canciones/derrape.mp3",
+   "bytes": 2886226
   },
   {
    "id": "zapatillas",
@@ -438,53 +927,6 @@
    ],
    "file": "canciones/zapatillas.mp3",
    "bytes": 3664597
-  },
-  {
-   "id": "trueno",
-   "name": "Trueno",
-   "style": "Trap",
-   "bpm": 139.99951,
-   "from": 0.1,
-   "key": 4,
-   "minor": true,
-   "seconds": 181.386,
-   "hit": 0.10054,
-   "marks": [
-    [
-     "Entrada",
-     0.1
-    ],
-    [
-     "Piano",
-     13.8143
-    ],
-    [
-     "Estrofa",
-     27.5287
-    ],
-    [
-     "Subida",
-     54.9573
-    ],
-    [
-     "Drop 1",
-     68.6717
-    ],
-    [
-     "Pausa",
-     96.1003
-    ],
-    [
-     "Drop 2",
-     123.529
-    ],
-    [
-     "Final",
-     150.9577
-    ]
-   ],
-   "file": "canciones/trueno.mp3",
-   "bytes": 2903121
   },
   {
    "id": "cohete",

@@ -10,14 +10,14 @@ const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
 const LIMIT = 450, LYRICS = 1500, KINDS = ['cancion', 'sonido', 'frase'], TRIES = 3; // veces que se pide la lista de modelos si llega incompleta
 
 const IDEAS = {
-  cancion: ['House alegre de playa', 'Techno oscuro', 'Reguetón de verano', 'Trap con piano', 'Disco funk de los setenta', 'Drum and bass espacial', 'Electro de videojuego', 'Hip hop de los noventa'],
+  cancion: ['House alegre de playa', 'Hip hop reggae con vientos', 'Techno oscuro', 'Reguetón de verano', 'Hip hop de los noventa', 'Trap con piano', 'Disco funk de los setenta', 'Drill con violines', 'Drum and bass espacial', 'Phonk de carreras', 'Electro de videojuego', 'Hip hop lo-fi para la lluvia'],
   sonido: ['Bocina de discoteca', 'Cohete que despega', 'Público enloquecido', 'Rayo láser', 'Golpe de cine', 'Disco que frena', 'Moneda de videojuego', 'Trueno'],
   frase: { es: ['¡Manos arriba!', 'DJ Nico en la cabina', '¿Estáis listos?', '¡Que no pare la fiesta!', 'Tres, dos, uno…', 'Una más y nos vamos', '¡Subid el volumen!'], en: ["Let's go!", 'Put your hands up', 'Make some noise!', 'Are you ready?', 'Turn it up', 'Three, two, one, go', 'Drop the beat'] },
 };
 /** Con qué empezar si no se te ocurre nada. */
 export const ideasFor = (kind, language = 'es') => IDEAS[kind][language] ?? IDEAS[kind];
 
-const TEMPOS = [[/dembow|perreo|reg+a?e?ton|regueton/, 95], [/techno|tecno/, 132], [/drum ?(and|n|&) ?bass|\bdnb\b|jungle/, 174], [/hip ?-?hop|\brap\b|boom ?bap/, 92], [/trap|drill|dubstep/, 140], [/trance/, 138], [/reg+ae|\bdub\b|\bska\b/, 76], [/lo ?-?fi/, 82], [/funk/, 112], [/salsa|cumbia|rumba/, 100], [/rock|electro/, 128], [/\bpop\b/, 118]];
+const TEMPOS = [[/dembow|perreo|reg+a?e?ton|regueton/, 95], [/techno|tecno/, 132], [/drum ?(and|n|&) ?bass|\bdnb\b|jungle/, 174], [/old ?school|vieja escuela|break ?dance/, 112], [/phonk/, 130], [/drill/, 142], [/g ?-?funk|costa oeste|west coast/, 95], [/lo ?-?fi/, 82], [/hip ?-?hop|\brap\b|boom ?bap/, 92], [/trap|dubstep/, 140], [/trance/, 138], [/reg+ae|\bdub\b|\bska\b/, 76], [/funk/, 112], [/salsa|cumbia|rumba/, 100], [/rock|electro/, 128], [/\bpop\b/, 118]];
 /** El tempo de siempre de cada estilo, por si nadie lo dice. */
 export function tempoOf(text) { const plain = String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); return TEMPOS.find(([what]) => what.test(plain))?.[1] ?? 124; }
 

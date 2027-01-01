@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { createShots, PADS, cleanSound } from '../js/shots.js';
+import { createShots, GROUPS, PADS, cleanSound } from '../js/shots.js';
 import { createState } from '../js/state.js';
 import { openStore } from '../js/store.js';
 import { fakeDatabase } from './fakedb.mjs';
@@ -17,6 +17,10 @@ async function setup({ db = fakeDatabase(), channels = tone(1) } = {}) {
 test('los sonidos de la casa existen, con dibujo, color y crédito donde hace falta', async () => {
   const icons = new Set(ICONS.map((i) => i.id)); assert.ok(HOUSE.sounds.length >= 30); assert.equal(new Set(HOUSE.sounds.map((s) => s.id)).size, HOUSE.sounds.length);
   for (const s of HOUSE.sounds) { assert.ok((await stat(new URL(`../${s.file}`, import.meta.url))).size > 200, s.id); assert.ok(icons.has(s.icon), `${s.id}: ${s.icon}`); assert.match(s.color, /^[rnyvzplc]$/); assert.ok(s.name.length <= 12, s.name); if (s.credit) assert.equal(s.credit.length, 3); }
+});
+test('hay una tanda de sonidos de hip hop, y los gritos mandan sobre la música', async () => {
+  const hiphop = HOUSE.sounds.filter((s) => s.group === 'hiphop'); assert.ok(GROUPS.some(([id, name]) => id === 'hiphop' && name === 'Hip hop')); assert.ok(hiphop.length >= 12, String(hiphop.length)); for (const s of HOUSE.sounds) assert.ok(GROUPS.some(([id]) => id === s.group), `${s.id}: ${s.group}`);
+  const { shots, played } = await setup(); shots.set(0, 'rewind'); await shots.hit(0); shots.set(0, 'sirenadub'); await shots.hit(0); assert.deepEqual(played.map((p) => p[2].over), [true, false], 'un grito baja la música; una sirena, no');
 });
 test('de entrada hay dieciséis botones, en dos tandas, y el último de la primera es para la voz', async () => { const { shots } = await setup(); assert.equal(PADS, 16); const pads = shots.pads(); assert.equal(pads.length, 16); assert.equal(pads[7], null, 'su hueco para la voz'); assert.ok(pads.filter(Boolean).every((s) => s.name)); assert.equal(pads.filter(Boolean).length, 15); assert.deepEqual(pads.slice(0, 3).map((s) => s.id), ['bocina', 'sirena', 'laser']); });
 test('tocar un botón abre el sonido una vez y lo lanza; las voces mandan sobre la música', async () => {
