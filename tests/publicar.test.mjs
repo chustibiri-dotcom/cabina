@@ -26,6 +26,8 @@ test('cada canción y cada sonido del índice existe, y no sobra ninguno', async
   assert.deepEqual([...sounds, ...songs].map((s) => s.file).sort(), there.sort()); for (const s of songs) assert.equal((await stat(new URL(s.file, root))).size, s.bytes, s.id);
 });
 
+test('GitHub Pages sirve los archivos tal cual, sin pasarlos por su generador de páginas', async () => { assert.equal((await stat(new URL('.nojekyll', root))).size, 0); });
+
 test('cabe en GitHub Pages con holgura', async () => { let all = 0; for (const f of [...sounds, ...songs]) all += (await stat(new URL(f.file, root))).size; assert.ok(all < 60e6, `${(all / 1e6).toFixed(0)} MB`); });
 
 test('los créditos nombran a todos los que lo piden', async () => {

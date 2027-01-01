@@ -20,8 +20,9 @@ La app es una web. Hace falta que esté publicada en una dirección `https://`.
 
 ### 1. Publicarla en GitHub Pages (una sola vez)
 
-1. En este repositorio: *Settings → Pages → Build and deployment → Deploy from a branch*, rama `main`, carpeta `/ (root)` y *Save*.
-2. A los pocos minutos estará en <https://chustibiri-dotcom.github.io/cabina/>.
+1. Con la cuenta gratuita de GitHub, el repositorio tiene que ser público. Si es privado: *Settings → General → Danger Zone → Change visibility*, elige público y confirma.
+2. En este repositorio: *Settings → Pages → Build and deployment → Deploy from a branch*, rama `main`, carpeta `/ (root)` y *Save*.
+3. A los pocos minutos estará en <https://chustibiri-dotcom.github.io/cabina/>.
 
 ### 2. Instalarla (en cada dispositivo)
 
