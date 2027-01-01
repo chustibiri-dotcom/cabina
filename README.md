@@ -40,7 +40,7 @@ Toca *Retos* y empieza por el primero. Cada uno dice qué hacer, señala dónde 
 |---|---|
 | Poner un disco | *Maleta*. Toca una portada, o arrástrala hasta un plato |
 | Rayar | Pon un dedo en el disco y muévelo. Al soltarlo, la canción sigue por donde iría |
-| Igualar los tempos | Mueve el tempo de un plato hasta que los dos números coincidan, y empuja con las flechas hasta que diga *¡Cuadrado!* |
+| Igualar los tempos | Mueve el tempo de un plato hasta tapar la raya del otro: se clava y se pone verde. Luego empuja o frena con las flechas hasta que diga *¡Cuadrado!* |
 | Que lo haga solo | *Cuadrar* |
 | Pasar de una canción a otra | Lleva la palanca del centro al otro lado |
 | Saber qué canción va bien después | *Maleta → Combinan* |

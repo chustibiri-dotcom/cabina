@@ -4,6 +4,7 @@ import { matchTempo, phaseGap, nearestBeat } from './grid.js';
 export const PADS = 8, LOOPS = [0.25, 0.5, 1, 2, 4, 8, 16, 32], RANGES = [0.08, 0.16], SIDES = ['naranja', 'azul'];
 export const EFFECTS = [['eco', 'Eco'], ['repetir', 'Repetir'], ['freno', 'Freno'], ['atras', 'Atrás'], ['agua', 'Bajo el agua'], ['cortes', 'Cortes'], ['avion', 'Avión'], ['espacio', 'Espacio']];
 const KNOBS = ['low', 'mid', 'high', 'filter'], CENTER = 0.05, NOTCH = 0.02; // lo cerca del centro que se clavan los mandos y el tempo
+const CATCH = 0.1;                 // lo cerca que se clava el tempo en el del otro plato: con el dedo en un iPhone, unos tres píxeles
 const TIGHT = 0.05, CLOSE = 0.15;  // tiempos de diferencia para «cuadrado» y «casi»
 const SAME = 0.003;                // diferencia de tempo que todavía se da por igual
 const PATIENCE = 10;               // informes que se espera a que la mesa haga lo que se le ha pedido
@@ -37,6 +38,10 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
 
   function tempo(d, value) { const { range } = decks[d]; decks[d].tempo = clamp(value, 1 - range, 1 + range); engine.send('tempo', d, decks[d].tempo); onChange(); }
   function knob(d, name, value) { decks[d][name] = name === 'volume' ? clamp(value, 0, 1) : Math.abs(value) < CENTER ? 0 : clamp(value, -1, 1); engine.send('knob', d, name, decks[d][name]); onChange(); }
+  /** En qué sitio de su recorrido iría al mismo tempo que el otro plato; null si no hay otro o no se llega. */
+  function twin(d) { const mine = decks[d].grid?.bpm, other = bpm(1 - d), at = mine && other ? (matchTempo(mine, other) - 1) / decks[d].range : 2; return Math.abs(at) <= 1 ? at : null; }
+  /** El tempo, movido a mano: se clava en el centro y en el del otro plato. */
+  function slide(d, pos) { const same = twin(d), { range } = decks[d]; tempo(d, 1 + (Math.abs(pos) < NOTCH ? 0 : same !== null && Math.abs(pos - same) < CATCH ? same : clamp(pos, -1, 1)) * range); }
   function range(d, value) { decks[d].range = value; tempo(d, decks[d].tempo); }
   function noBeat(d) { say(`No encuentro el ritmo de «${decks[d].song.name}». Puedes marcarlo tú en la maleta.`); }
 
@@ -71,7 +76,7 @@ export function createDesk({ engine, crate, say = () => {}, onChange = () => {} 
 
   return {
     decks, load, restore, playing, toggle, heard: seen, tempo, knob, range, match, point, clearPoint, namePoint, movePoint, loop, fx, gap, bpm,
-    slide: (d, pos) => tempo(d, 1 + (Math.abs(pos) < NOTCH ? 0 : clamp(pos, -1, 1)) * decks[d].range), at: (d) => (decks[d].tempo - 1) / decks[d].range,
+    slide, twin, at: (d) => (decks[d].tempo - 1) / decks[d].range,
     cueDown: (d) => engine.send('cueDown', d), cueUp: (d) => engine.send('cueUp', d), bend: (d, way) => engine.send('bend', d, way), grab: (d) => engine.send('grab', d), drag: (d, by) => engine.send('drag', d, by), drop: (d) => engine.send('drop', d),
     /** Ir a otro sitio de la canción: si está sonando, sin perder el ritmo. */
     jump: (d, seconds) => { if (decks[d].song) engine.send(playing(d) ? 'point' : 'seek', d, Math.max(0, seconds)); },

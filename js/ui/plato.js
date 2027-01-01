@@ -62,11 +62,11 @@ export function createDeckView({ d, app }) {
 
   /** Ha cambiado algo de lo que hay puesto. */
   function paint() {
-    const { song, loading } = mine, own = desk.bpm(d), other = desk.bpm(1 - d); write(title, loading ? loading.name : song?.name ?? 'Elige un disco'); write(word, song && !loading ? 'quedan ' : ''); if (loading) write(rest, `${loading.step || 'Abriendo'}…`); else if (!song) write(rest, 'Toca aquí para abrir la maleta'); seen.left = '';
+    const { song, loading } = mine, own = desk.bpm(d); write(title, loading ? loading.name : song?.name ?? 'Elige un disco'); write(word, song && !loading ? 'quedan ' : ''); if (loading) write(rest, `${loading.step || 'Abriendo'}…`); else if (!song) write(rest, 'Toca aquí para abrir la maleta'); seen.left = '';
     write(bpm, own ? decimal(own) : song ? '—' : ''); write(key, song ? keyName(song.key, song.minor) : ''); const off = (mine.tempo - 1) * 100; write(pace, song && Math.abs(off) > 0.04 ? `${off > 0 ? '+' : '–'}${decimal(Math.abs(off))} %` : ''); play.classList.toggle('soon', Boolean(loading?.go)); write(note, loading?.go ? 'Arranca en cuanto esté' : loading ? 'Poniendo el disco…' : song ? '' : 'Elige un disco');
     el.classList.toggle('empty', !song); el.classList.toggle('busy', Boolean(loading)); const cover = app.cover(song); if (seen.cover !== cover) { seen.cover = cover; art.replaceChildren(); label.replaceChildren(h('b')); if (cover) { art.append(h('img', { src: cover, alt: '' })); label.prepend(h('img', { src: cover, alt: '' })); } }
     if (seen.wave !== mine.wave) { seen.wave = mine.wave; engrave(vinyl, mine.wave); } cap.style.top = `${50 - desk.at(d) * 50}%`; tempo.say(); write(wide, `±${Math.round(mine.range * 100)}`);
-    const match = own && other ? (other / mine.grid.bpm - 1) / mine.range : null; twin.hidden = match === null || Math.abs(match) > 1; if (!twin.hidden) twin.style.top = `${50 - match * 50}%`;
+    const match = desk.twin(d); twin.hidden = match === null; if (match !== null) twin.style.top = `${50 - match * 50}%`; rail.classList.toggle('same', match !== null && Math.abs(desk.at(d) - match) < 0.004);
     const points = JSON.stringify([song?.seconds, mine.points]); if (points !== seen.points) { seen.points = points; marks.replaceChildren(...(song ? mine.points.map((p, i) => p && s('circle', { cx: 150, cy: 150, r: RIM, pathLength: 100, 'stroke-dasharray': '1.300 98.700', 'stroke-dashoffset': (0.65 - p.at / song.seconds * 100).toFixed(2), style: `stroke:${HUES[POINT_COLORS[i]]};stroke-width:12` })).filter(Boolean) : [])); }
     paintPads();
   }

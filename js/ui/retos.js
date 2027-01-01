@@ -24,7 +24,7 @@ export function createCoach(app) {
   function paint(v) {
     const key = JSON.stringify([v.id, v.step, v.text, v.note, v.done, v.at]); if (key !== shown) {
       shown = key; side(true); el.classList.toggle('won', Boolean(v.done)); go.hidden = !v.done; number.replaceChildren(v.done ? glyph('star') : String(v.number));
-      if (v.done) { const next = course.next(); write(text, v.all ? '¡Los nueve! Ya sabes mezclar.' : `¡Conseguido! ${find(v.id).name}`); write(note, next ? '' : 'Ahora, a tu aire.'); go.hidden = !next; go.replaceChildren(h('span', null, 'Siguiente')); point([]); tell(); } else { write(text, v.text); write(note, v.note ?? ''); if (v.show && show !== `${v.id}${v.step}`) { show = `${v.id}${v.step}`; app.reveal(v.show); } point(v.at, v.show); }
+      if (v.done) { const next = course.next(); write(text, v.all ? '¡Los nueve! Ya sabes mezclar.' : `¡Conseguido! Llevas ${course.done.length} de ${count}.`); write(note, next ? '' : 'Ahora, a tu aire.'); go.hidden = !next; go.replaceChildren(h('span', null, 'Siguiente')); point([]); tell(); } else { write(text, v.text); write(note, v.note ?? ''); if (v.show && show !== `${v.id}${v.step}`) { show = `${v.id}${v.step}`; app.reveal(v.show); } point(v.at, v.show); }
       note.hidden = !note.textContent; el.classList.toggle('noted', !note.hidden); lights.hidden = v.count === undefined || Boolean(v.done);
     }
     if (v.count !== undefined) [...lights.children].forEach((x, i) => x.classList.toggle('on', i === v.count)); fill.style.transform = `scaleX(${v.done ? 1 : (v.part ?? 0).toFixed(3)})`;
@@ -33,7 +33,7 @@ export function createCoach(app) {
   let cheered = ''; function cheer(id) { if (cheered === id) return; cheered = id; screen.classList.add('cheer'); setTimeout(() => screen.classList.remove('cheer'), 1500); }
 
   async function begin(id) {
-    if (busy || !id) return; const one = find(id); hello = false; state.set('saludo', true); busy = true; course.stop(); shown = show = cheered = ''; side(true); el.classList.remove('won', 'noted'); point([]); number.textContent = String(CHALLENGES.indexOf(one) + 1); write(text, one.name); write(note, ''); note.hidden = go.hidden = lights.hidden = true; fill.style.transform = 'scaleX(0)';
+    if (busy || !id) return; const one = find(id); hello = false; state.set('saludo', true); busy = true; course.stop(); shown = show = cheered = ''; side(true); el.classList.remove('won', 'noted', 'hello'); point([]); number.textContent = String(CHALLENGES.indexOf(one) + 1); write(text, one.name); write(note, ''); note.hidden = go.hidden = lights.hidden = true; fill.style.transform = 'scaleX(0)';
     try { await engine.unlock(); await setStage(app, one.ready); if (app.tape.on && id === 'sesion') app.say('Ya estás grabando: párala y vuelve a empezar para que cuente.'); } catch { /* sin sonido no hay reto, pero se puede ver qué pide */ } busy = false; course.start(id); app.wake();
   }
   function leave() { if (hello) { hello = false; state.set('saludo', true); } course.stop(); shown = ''; point([]); side(false); el.classList.remove('hello'); }
@@ -44,6 +44,6 @@ export function createCoach(app) {
     if (next) sheet.foot.append(h('button', { type: 'button', class: 'key cream', onclick: () => { sheet.close(); begin(next); } }, `${course.done.length ? 'Seguir' : 'Empezar'}: ${find(next).name}`));
   }
   /** La primera vez se ofrece, sin tapar nada. */
-  function welcome() { if (!hello) return; side(true); el.classList.add('hello'); number.replaceChildren(glyph('star')); write(text, '¿Es tu primera vez? Hay nueve retos para aprender a mezclar.'); note.hidden = lights.hidden = true; go.hidden = false; go.replaceChildren(h('span', null, 'Empezar')); }
+  function welcome() { if (!hello) return; side(true); el.classList.add('hello'); number.replaceChildren(glyph('star')); write(text, '¿Primera vez? Aprende a mezclar con nueve retos.'); note.hidden = lights.hidden = true; go.hidden = false; go.replaceChildren(h('span', null, 'Empezar')); }
   tell(); return { el, button, frame, open, begin, leave, welcome, did(what, d, detail) { course.did(what, d, detail); }, get on() { return Boolean(course.id); }, get id() { return course.id; } };
 }

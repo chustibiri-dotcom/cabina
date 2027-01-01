@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { serve } from '../herramientas/servir.mjs';
 import { encodeWav } from '../js/pcm.js';
+import { CHALLENGES } from '../js/retos.js';
 import { complaints, official, veniceList, voiceList } from './helpers.mjs';
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)('playwright');
@@ -29,7 +30,7 @@ const near = (a, b, by, what = '') => assert.ok(Math.abs(a - b) <= by, `${what} 
 /** Espera a que se cumpla algo que hay que preguntar. */
 async function until(ask, ms = 8000, what = ask) { for (const end = Date.now() + ms; Date.now() < end;) { if (await ask()) return; await new Promise((r) => setTimeout(r, 60)); } throw new Error(`No ha llegado a cumplirse: ${what}`); }
 /** La canción, por donde entra el ritmo y sonando. */
-const start = async (page, d = 0) => { await page.tap(`.deck.${'ab'[d]} .play`); await until(async () => (await deck(page, d)).playing); await page.evaluate((x) => cabina.desk.jump(x, cabina.desk.decks[x].points[1].at), d); };
+const start = async (page, d = 0) => { await page.tap(`.deck.${'ab'[d]} .play`); await until(async () => (await deck(page, d)).playing); const at = await page.evaluate((x) => { const p = cabina.desk.decks[x].points[1]; cabina.desk.jump(x, p.at); return p.at; }, d); await until(async () => (await deck(page, d)).now >= at - 0.1); };
 
 /** Dedos de verdad: cada uno con su número. */
 async function hands(page) {
@@ -246,16 +247,47 @@ test('la sesión se graba, se escucha, se comparte, se renombra y se borra', IPA
 // ————— Retos —————
 
 test('la primera vez se ofrecen los retos, y el primero se hace tocando lo que señala', IPHONE, async (page) => {
-  assert.match(await text(page, '.coach'), /primera vez/); await page.tap('.coach .gold'); await page.waitForFunction(() => /play del plato naranja/.test(document.querySelector('.coach').textContent)); await page.waitForSelector('.deck.a .play.here'); await page.tap('.deck.a .play'); await page.waitForFunction(() => /puntos de colores/.test(document.querySelector('.coach').textContent)); assert.equal(await page.isVisible('.deck.a .pads'), true, 'enseña los puntos solo'); await page.tap('.deck.a .pad >> nth=3');
+  assert.match(await text(page, '.coach'), /Primera vez/); await page.tap('.coach .gold'); await page.waitForFunction(() => /play del plato naranja/.test(document.querySelector('.coach').textContent)); await page.waitForSelector('.deck.a .play.here'); await page.tap('.deck.a .play'); await page.waitForFunction(() => /puntos de colores/.test(document.querySelector('.coach').textContent)); assert.equal(await page.isVisible('.deck.a .pads'), true, 'enseña los puntos solo'); await page.tap('.deck.a .pad >> nth=3');
   await page.waitForSelector('.coach.won'); assert.match(await text(page, '.coach'), /Conseguido/); await page.evaluate(() => cabina.state.flush()); await page.tap('.coach .gold'); await page.waitForFunction(() => /Pon un dedo en el disco/.test(document.querySelector('.coach').textContent)); await page.tap('.coach .x'); assert.equal(await page.isVisible('.coach'), false); await page.reload(); await ready(page); assert.equal(await page.isVisible('.coach'), false, 'no se vuelve a ofrecer'); await page.tap('.top button[aria-label=Retos]'); assert.equal(await page.locator('.step.ok').count(), 1);
 }, { keys: {} });
 
-test('reto de rayar: se consigue con el dedo', IPAD, async (page) => {
+for (const [where, size] of [['iPad', IPAD], ['iPhone', { ...IPHONE, viewport: { width: 390, height: 664 } }]]) test(`reto de rayar: se consigue con el dedo en un ${where}`, size, async (page) => {
   await page.evaluate(() => cabina.coach.begin('raya')); await page.waitForFunction(() => /adelante y atrás/.test(document.querySelector('.coach').textContent)); const h = await hands(page), box = await page.locator('.deck.a .disc').boundingBox(), hub = { x: box.x + box.width / 2, y: box.y + box.height / 2 }, r = box.width * 0.36; await h.press(1, { x: hub.x + r, y: hub.y }); for (let i = 0; i < 6; i++) await h.turn(1, hub, r, i % 2 ? 0.12 : 0, i % 2 ? -0.12 : 0.12, 120, 6); await page.waitForFunction(() => /quieto/.test(document.querySelector('.coach').textContent)); await page.waitForTimeout(700); await h.lift(1); await page.waitForSelector('.coach.won');
 });
 
-test('reto de cuadrar: con las flechas, a mano', IPAD, async (page) => {
-  await page.evaluate(() => cabina.coach.begin('golpes')); await page.waitForFunction(() => /no caen a la vez/.test(document.querySelector('.coach').textContent)); await page.waitForSelector('.deck.b .nudge.here'); const h = await hands(page), gap = () => page.evaluate(() => cabina.desk.gap()); await until(async () => (await gap()).state === 'lejos'); const { beats } = await gap(); await h.press(1, `.deck.b .nudge.${beats > 0 ? 'back' : 'push'}`); await until(async () => Math.abs((await gap()).beats) < 0.03, 9000); await h.lift(1); await page.waitForSelector('.coach.won', { timeout: 9000 });
+test('reto de cuadrar: el botón no vale; con las flechas, sí', IPAD, async (page) => {
+  await page.evaluate(() => cabina.coach.begin('golpes')); await page.waitForFunction(() => /no caen a la vez/.test(document.querySelector('.coach').textContent)); await page.waitForSelector('.deck.b .nudge.here'); const h = await hands(page), gap = () => page.evaluate(() => cabina.desk.gap()); await until(async () => (await gap()).state === 'lejos'); await page.tap('.deck.b .sync'); await page.waitForFunction(() => /botón/.test(document.querySelector('.coach small').textContent)); await until(async () => (await gap()).state === 'clavado');
+  await h.press(1, '.deck.b .nudge.push'); await until(async () => (await gap()).state === 'lejos', 9000); await page.waitForTimeout(250); await h.lift(1); assert.equal(await text(page, '.coach small'), '', 'al descolocarlo deja de decirlo');
+  const { beats } = await gap(); await h.press(1, `.deck.b .nudge.${beats > 0 ? 'back' : 'push'}`); await until(async () => Math.abs((await gap()).beats) < 0.03, 9000); await h.lift(1); await page.waitForSelector('.coach.won', { timeout: 9000 });
+});
+
+const SAFARI = { ...IPHONE, viewport: { width: 390, height: 664 } }; // el iPhone corriente, con la barra de Safari puesta
+const says = (page, pattern) => page.waitForFunction((p) => new RegExp(p).test(document.querySelector('.coach').textContent), pattern.source), lesson = async (page, id, pattern) => { await page.evaluate((x) => cabina.coach.begin(x), id); await says(page, pattern); };
+const middle = (page, selector) => page.locator(selector).first().evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+
+test('reto del tempo: tapar la raya del otro disco con el dedo, aunque no se acierte al milímetro', SAFARI, async (page) => {
+  await lesson(page, 'tempo', /tapar la raya/); await page.waitForSelector('.deck.b .tempo.here'); const mark = await middle(page, '.deck.b .twin'), cap = await middle(page, '.deck.b .tempo .cap'), far = mark.y - cap.y; assert.ok(Math.abs(far) > 8, 'hay algo que mover'); assert.equal(await page.locator('.deck.b .rail.same').count(), 0);
+  await drag(page, '.deck.b .tempo .cap', 3, far + 2, { steps: 9 }); await page.waitForSelector('.deck.b .rail.same'); await page.waitForSelector('.coach.won'); assert.equal((await deck(page, 1)).bpm, (await deck(page, 0)).bpm);
+});
+
+test('reto de los graves: los dos mandos a la vez, con dos dedos', SAFARI, async (page) => {
+  const low = (d) => `.row:nth-child(3) .knob.${'ab'[d]}`; await lesson(page, 'graves', /graves del azul/); await page.waitForSelector(`${low(1)}.here`); await drag(page, low(1), 0, 95); await says(page, /Pon la palanca en medio/);
+  const rail = await page.locator('.cross .rail').evaluate((el) => el.clientWidth); await drag(page, '.cross .cap', rail / 2, 0); await says(page, /sube los del azul/); const h = await hands(page); await h.press(1, low(0)); await h.press(2, low(1)); for (let i = 0; i < 10; i++) { await h.slide(1, 0, 9.5); await h.slide(2, 0, -8.3); } await h.lift(1); await h.lift(2);
+  await page.waitForSelector('.coach.won'); assert.deepEqual([(await deck(page, 0)).low, (await deck(page, 1)).low], [-1, 0]);
+});
+
+test('reto del bucle: repetir, pasar la palanca y parar el que se va', SAFARI, async (page) => {
+  await lesson(page, 'bucle', /Toca «4»/); await page.waitForSelector('.deck.a .pad.here'); await page.tap('.deck.a .pad.here'); await says(page, /pasa la palanca al azul/); const rail = await page.locator('.cross .rail').evaluate((el) => el.clientWidth); await drag(page, '.cross .cap', rail, 0, { steps: 12 }); await says(page, /Para el plato naranja/); await page.tap('.deck.a .play'); await page.waitForSelector('.coach.won'); assert.equal((await deck(page, 1)).playing, true);
+});
+
+test('reto del 1: dice en qué golpe se ha tocado, y con dos aciertos está', SAFARI, async (page) => {
+  await lesson(page, 'uno', /justo en el 1/); const at = (n) => page.waitForFunction((k) => document.querySelector(`.beats i:nth-child(${k})`).classList.contains('on'), n, { polling: 'raf' }); await page.waitForTimeout(600); await at(2); await at(3); await page.tap('.deck.a .pads .pad:nth-child(2)'); await says(page, /Eso era el 3/);
+  for (const pad of [3, 2]) { await page.waitForTimeout(500); await at(4); await at(1); await page.tap(`.deck.a .pads .pad:nth-child(${pad})`); } await page.waitForSelector('.coach.won');
+});
+
+test('reto de la sesión: grabar, que suenen los dos discos y guardarla', SAFARI, async (page) => {
+  await lesson(page, 'sesion', /Pulsa «Grabar»/); await page.tap('.rec.here'); await says(page, /Mezcla un minuto/); assert.equal(await page.isVisible('.rec'), true, 'el botón sigue a mano'); await page.evaluate(() => Object.defineProperty(cabina.tape, 'seconds', { get: () => 61 })); await start(page, 0); await until(async () => /Falta que suene el azul|Falta que suene el naranja/.test(await text(page, '.coach')));
+  await start(page, 1); await page.waitForFunction(() => /Cuando quieras, pulsa otra vez/.test(document.querySelector('.coach').textContent), null, { timeout: 14000 }); await page.tap('.rec'); await page.waitForSelector('.coach.won', { state: 'attached', timeout: 14000 });
 });
 
 test('reto de pasar de un disco al otro: deprisa no vale, despacio sí', IPHONE, async (page) => {
@@ -263,6 +295,26 @@ test('reto de pasar de un disco al otro: deprisa no vale, despacio sí', IPHONE,
 });
 
 // ————— Lo demás —————
+
+const SIZES = [[320, 454], [320, 568], [375, 553], [375, 667], [390, 664], [390, 763], [393, 660], [393, 760], [402, 690], [430, 740], [667, 331], [750, 342], [932, 380], [744, 1040], [820, 1110], [1024, 700], [1133, 700], [1180, 760], [1366, 950]];
+test('lo que dice el profesor se lee entero en cualquier iPhone y iPad, y no mueve ningún mando', IPHONE, async (page) => {
+  const asked = [...(await readFile(new URL('../js/retos.js', import.meta.url), 'utf8')).matchAll(/[?:] \{ text: '([^']+)'/g)].map((m) => m[1]); assert.ok(asked.length >= 4, 'las peticiones');
+  const lines = CHALLENGES.flatMap(({ steps }) => { const notes = [...steps.map((s) => String(s.until)).join().matchAll(/['`]([A-ZÁÉÍÓÚ¡¿][^'`]{9,})['`]/g)].map((m) => m[1].replace(/\$\{COLORS[^}]+\}/, 'naranja').replace(/\$\{[^}]+\}/, '3')); return [[`¡Conseguido! Llevas ${CHALLENGES.length} de ${CHALLENGES.length}.`, '', 'Siguiente'], ...steps.flatMap(({ text, count }) => ['', ...notes].map((note) => [text, note, '', count !== undefined]))]; }); assert.ok(lines.filter(([, note]) => note).length >= 12, 'las correcciones');
+  lines.push(['¡Los nueve! Ya sabes mezclar.', 'Ahora, a tu aire.'], ...asked.map((text) => [text])); const hello = await page.evaluate(() => { cabina.state.set('saludo', false); return document.querySelector('.coach .what').textContent; }); if (hello) lines.push([hello, '', 'Empezar']);
+  const all = []; for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(50);
+    const wrong = await page.evaluate((all) => {
+      const $ = (q) => document.querySelector(q), el = $('.coach'), what = $('.coach .what'), small = $('.coach small'), go = $('.coach .gold'), found = [], controls = [...document.querySelectorAll('.disc,.play,.cue,.sync,.tempo,.cross')].map((x) => x.getBoundingClientRect().top), waves = $('.waves').getBoundingClientRect();
+      el.hidden = false; $('.screen').classList.add('coaching'); for (const [text, note, button, count] of all) {
+        what.textContent = text; small.textContent = note ?? ''; small.hidden = !note; el.classList.toggle('noted', Boolean(note)); go.hidden = !button; el.classList.toggle('hello', button === 'Empezar'); if (button) go.firstChild.textContent = button; $('.coach .beats').hidden = !count;
+        const box = el.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents($('.coach p')); const rects = [...range.getClientRects()].filter((r) => r.width > 1), top = Math.min(...rects.map((r) => r.top)), bottom = Math.max(...rects.map((r) => r.bottom)), name = `«${text}»${note ? ` «${note}»` : ''}`;
+        if (top < box.top || bottom > box.bottom || what.scrollHeight > what.clientHeight + 1) found.push(`${name} no cabe`); if (box.bottom > waves.top + waves.height * (innerWidth < 360 ? 0.6 : 0.5) && waves.left < box.right) found.push(`${name} tapa las ondas: ${Math.round(box.bottom - waves.top)} de ${Math.round(waves.height)}`);
+      }
+      if ([...document.querySelectorAll('.disc,.play,.cue,.sync,.tempo,.cross')].some((x, i) => Math.abs(x.getBoundingClientRect().top - controls[i]) > 0.5)) found.push('se mueven los mandos'); $('.screen').classList.remove('coaching'); el.hidden = true; return found;
+    }, lines); all.push(...wrong.map((x) => `${width}×${height}: ${x}`));
+  }
+  assert.deepEqual(all, []);
+});
 
 test('los ajustes hacen lo que dicen y se recuerdan', IPHONE, async (page) => {
   await page.tap('.top button[aria-label=Ajustes]'); await page.locator('dialog .pick button', { hasText: 'Rápida' }).tap(); await page.locator('dialog .switch', { hasText: 'Partir el sonido' }).tap(); await page.locator('dialog .switch', { hasText: 'Mezclar con otras' }).tap(); await page.tap('dialog .close'); await closed(page); await page.reload(); await ready(page); await start(page); await page.evaluate(() => cabina.desk.cross(0.8)); await until(async () => (await deck(page, 0)).loud > 0.1, 4000, 'con la palanca de rayar, a 0,8 aún suena entero'); await page.waitForTimeout(200); const m = await page.evaluate(() => cabina.engine.meters()); near(m.split, 1, 0.05); near(m.plain, 0, 0.05); assert.equal(await page.evaluate(() => cabina.engine.mix), true);
@@ -284,6 +336,7 @@ let failed = 0;
 const queue = tests.filter((t, i) => t.name.toLowerCase().includes(only) && i % parts === part - 1), total = queue.length, started = Date.now();
 async function runOne({ name, options, run, extra }) {
   const context = await browser.newContext({ serviceWorkers: 'block', permissions: ['microphone'], ...options }), page = await context.newPage(), problems = [], state = { wait: Boolean(extra.waiting) }, from = Date.now();
+  await context.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => raf(() => raf(() => raf(f))); }); // un dibujo de cada tres: aquí pinta el procesador, y si se satura no llega a tiempo con la música
   page.setDefaultTimeout(9000); page.on('pageerror', (e) => problems.push(e.stack)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|CORS policy/.test(m.text())) problems.push(m.text()); });
   const log = extra.services === false ? [] : await services(page, { venice: { ...extra.venice, wait: () => state.wait } }); await keep(page, extra.keys ?? {});
   try {

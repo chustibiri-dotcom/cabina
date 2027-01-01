@@ -48,6 +48,16 @@ test('el tempo no se sale del recorrido, se clava en el centro y el recorrido se
   const { desk, sent } = setup(); await desk.load(0, 'neon'); desk.tempo(0, 1.2); assert.equal(desk.decks[0].tempo, 1.08); desk.slide(0, 0.012); assert.equal(desk.decks[0].tempo, 1); desk.slide(0, -0.5); assert.ok(Math.abs(desk.decks[0].tempo - 0.96) < 1e-9); assert.ok(Math.abs(desk.at(0) + 0.5) < 1e-9); desk.range(0, 0.16); assert.ok(Math.abs(desk.decks[0].tempo - 0.96) < 1e-9, 'al ampliar no cambia lo que suena'); assert.ok(Math.abs(desk.at(0) + 0.25) < 1e-9); assert.deepEqual(last(sent, 'tempo')[0], 'tempo'); assert.ok(Math.abs(desk.bpm(0) - 126 * 0.96) < 1e-9);
 });
 
+test('al llevar el tempo a mano cerca del del otro plato, se clava en él', async () => {
+  const { desk } = setup(); await desk.load(1, 'sat'); assert.equal(desk.twin(1), null, 'sin otro disco no hay a qué'); desk.slide(1, 0.2); assert.ok(Math.abs(desk.at(1) - 0.2) < 1e-9); await desk.load(0, 'neon'); const same = 126 / 124, at = (same - 1) / 0.08; assert.ok(Math.abs(desk.twin(1) - at) < 1e-9);
+  for (const off of [0.07, -0.07, 0]) { desk.slide(1, at + off); assert.equal(desk.decks[1].tempo, same); } desk.slide(1, at + 0.2); assert.ok(Math.abs(desk.at(1) - at - 0.2) < 1e-9, 'más lejos, donde lo dejes'); desk.slide(1, 0.01); assert.equal(desk.decks[1].tempo, 1, 'y el centro sigue estando');
+  desk.tempo(0, 1.02); assert.ok(Math.abs(desk.twin(1) - (126 * 1.02 / 124 - 1) / 0.08) < 1e-9, 'cuenta lo que se haya movido el otro');
+});
+
+test('la marca del otro tempo vale también para el doble y la mitad, y desaparece si no se llega', async () => {
+  const { desk } = setup(); await desk.load(0, 'neon'); await desk.load(1, 'tiza'); assert.equal(desk.twin(1), null, 'de 90 a 126 no se llega'); desk.decks[0].grid.bpm = 174; desk.range(1, 0.08); assert.ok(Math.abs(desk.twin(1) - (87 / 90 - 1) / 0.08) < 1e-9, '174 es el doble de 87');
+});
+
 test('«Cuadrar» iguala con el otro, y si no puede dice por qué', async () => {
   const { desk, sent, said, on } = setup(); assert.equal(desk.match(1), false); await desk.load(1, 'sat'); assert.equal(desk.match(1), false); assert.match(said.at(-1)[0], /otro plato/); await desk.load(0, 'neon'); on(0, { bpm: 126 }); assert.equal(desk.match(1), true); assert.deepEqual(sent.at(-1), ['match', 1]); assert.ok(Math.abs(desk.bpm(1) - 126) < 1e-9);
   on(0, { bpm: 126 * 1.08 }); assert.equal(desk.match(1), true); assert.equal(desk.decks[1].range, 0.16, 'amplía el recorrido si hace falta');

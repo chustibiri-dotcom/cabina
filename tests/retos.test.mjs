@@ -47,6 +47,13 @@ test('que caigan juntos: cuatro segundos seguidos, y empujando a mano', () => {
   const other = table({ ...together(), gap: { state: 'tempo', beats: 0, up: 1 } }); other.c.start('golpes'); assert.match(other.run().text, /tempo/); assert.deepEqual(other.run().at, ['b.tempo']);
 });
 
+test('que caigan juntos: el botón no vale, aunque la mesa tarde un momento en cuadrarse', () => {
+  const { w, c, run } = table({ ...together(), gap: { state: 'lejos', beats: 0.3 } }); c.start('golpes'); run(1); c.did('match', 1); run(0.15); w.gap = { state: 'casi', beats: 0.1 }; run(0.05); w.gap = { state: 'clavado', beats: 0 }; let v = run(6); assert.equal(v.done, undefined); assert.match(v.note, /botón/);
+  w.gap = { state: 'lejos', beats: 0.3 }; assert.equal(run(0.2).note, '', 'al descolocarlo, ya es cosa suya'); w.gap = { state: 'clavado', beats: 0 }; assert.equal(run(4.2).done, true);
+  const other = table({ ...together(), gap: { state: 'tempo', beats: 0, up: 1 } }); other.c.start('golpes'); other.run(0.5); other.c.did('match', 1); other.run(0.1); other.w.gap = { state: 'clavado', beats: 0 }; v = other.run(6); assert.equal(v.done, undefined); assert.match(v.note, /botón/, 'ni igualando el tempo a la vez');
+  const deaf = table({ ...together(), gap: { state: 'lejos', beats: 0.3 } }); deaf.c.start('golpes'); deaf.run(1); deaf.c.did('match', 1); assert.equal(deaf.run(2).note, '', 'si el botón no ha hecho nada, no se le culpa');
+});
+
 test('de un disco al otro: despacio, y si no, otra vez', () => {
   const { w, c, run } = table(together()); c.start('pasa'); assert.match(run().text, /al naranja/); w.x = -1; let v = run(0.1); assert.match(v.text, /al azul/); v = run(1, (o) => { o.x = Math.min(1, o.x + 0.1); }); assert.equal(v.step, 1); assert.match(v.note, /deprisa/);
   w.x = -1; assert.equal(run(3).step, 2); v = run(6, (o) => { o.x = Math.min(1, o.x + 0.02); }); assert.equal(v.done, true);
@@ -55,7 +62,7 @@ test('de un disco al otro: despacio, y si no, otra vez', () => {
 test('de un disco al otro: si dejan de ir juntos, antes hay que cuadrarlos', () => { const { w, c, run } = table(together()); c.start('pasa'); w.x = -1; run(0.1); w.gap = { state: 'lejos', beats: 0.4 }; const v = run(0.1); assert.match(v.text, /Cuadrar/); assert.deepEqual(v.at, ['b.sync']); });
 
 test('cambio de graves: los dos mandos, casi a la vez', () => {
-  const { w, c, run } = table(together()); w.x = -1; c.start('graves'); assert.match(run().text, /graves del azul/); w.decks[1].low = -1; assert.match(run(0.1).text, /palanca en medio/); w.x = 0; assert.match(run(0.1).text, /cambio/);
+  const { w, c, run } = table(together()); w.x = -1; c.start('graves'); assert.match(run().text, /graves del azul/); w.decks[1].low = -1; assert.match(run(0.1).text, /palanca en medio/); w.x = 0; assert.match(run(0.1).text, /sube los del azul/);
   w.decks[0].low = -1; run(6); w.decks[1].low = 0; let v = run(0.1); assert.equal(v.step, 1); assert.match(v.note, /a la vez/); w.decks[0].low = 0; w.decks[1].low = -1; run(0.2); assert.equal(run(0.1).step, 3); w.decks[0].low = -0.9; run(1.5); w.decks[1].low = 0; assert.equal(run(0.1).done, true);
 });
 
@@ -65,7 +72,7 @@ test('salida con bucle: poner el bucle, pasar la palanca y parar el que se va', 
 });
 
 test('a la de uno: dice en qué golpe se ha tocado, y hacen falta dos aciertos', () => {
-  const { w, c, run } = table(together()); c.start('uno'); w.decks[0].beat = 6.1; let v = run(); assert.equal(v.count, 2); c.did('point', 0, 1); v = run(0.1); assert.match(v.note, /en el 3/); assert.equal(v.part, 0); w.decks[0].beat = 7.8; run(); c.did('point', 0, 1); v = run(0.1); assert.equal(v.part, 0.5); w.decks[0].beat = 12.2; run(); c.did('point', 0, 1); assert.equal(run(0.1).done, true);
+  const { w, c, run } = table(together()); c.start('uno'); w.decks[0].beat = 6.1; let v = run(); assert.equal(v.count, 2); c.did('point', 0, 1); v = run(0.1); assert.match(v.note, /era el 3/); assert.equal(v.part, 0); w.decks[0].beat = 7.8; run(); c.did('point', 0, 1); v = run(0.1); assert.equal(v.part, 0.5); w.decks[0].beat = 12.2; run(); c.did('point', 0, 1); assert.equal(run(0.1).done, true);
 });
 
 test('la primera sesión: un minuto, con los dos discos, y guardarla', () => {

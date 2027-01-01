@@ -8,7 +8,7 @@ Para aprender a pinchar de verdad sin aparatos: poner un disco, rayarlo, igualar
 
 ## Qué hace
 
-- **Dos platos.** El disco se para, se empuja y se raya con el dedo. CUE, marcha, tempo con recorrido de ±8 o ±16 %, y botones para frenar o empujar un poco.
+- **Dos platos.** El disco se para, se empuja y se raya con el dedo. CUE, marcha, tempo con recorrido de ±8 o ±16 % que se clava al llegar al del otro disco (con el dedo, en un iPhone, un píxel es un cuarto de punto), y botones para frenar o empujar un poco.
 - **Mezcla.** Graves, medios y agudos (hasta el silencio), filtro, volumen por canal y palanca entre los dos. El lado que suena se ilumina.
 - **Las dos ondas en pantalla**, una frente a la otra: si los golpes coinciden, la mezcla está cuadrada. Un medidor dice cuánto falta. «Cuadrar» lo hace solo.
 - **Puntos, bucles y efectos** en ocho botones por plato, como en una controladora. Los puntos y los bucles caen a ritmo.
